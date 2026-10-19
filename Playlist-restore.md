@@ -180,3 +180,13 @@ flowchart TB
 | [#20](https://github.com/kontell/xbmc/pull/20) | \[PlayListPlayer\] Keep the music playlists playback leaves behind |  | Drafted on kontell/xbmc |
 | [#21](https://github.com/kontell/xbmc/pull/21) | \[Settings\] Size the playlist history and choose how it restores | #20 | Drafted on kontell/xbmc |
 | [#22](https://github.com/kontell/xbmc/pull/22) | \[Estuary\] Offer Restore playlist in the music categories row | #20 | Drafted on kontell/xbmc |
+
+## Screenshots
+
+<img width="1280" height="720" alt="Restore-playlist-1" src="https://github.com/user-attachments/assets/075e61c9-6847-4516-9e1e-ac87187486e3" />
+
+<img width="1280" height="720" alt="Restore-playlist-2" src="https://github.com/user-attachments/assets/87f3e37d-e35f-4ff9-a167-e929607ca499" />
+
+<img width="1280" height="720" alt="Restore-playlist-3" src="https://github.com/user-attachments/assets/f794306c-328a-4672-a0a2-c7ef7fbad64a" />
+
+
