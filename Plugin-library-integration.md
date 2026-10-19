@@ -151,7 +151,7 @@ flowchart TB
     direction LR
     L1["Discovery<br/>UDP 7359"] --> L2["GET /System/Info/Public"]
     L2 --> L3["Quick Connect, or<br/>POST /Users/AuthenticateByName"]
-    L3 --> L4["The token authorizes each request;<br/>the server and user ids<br/>name the catalogue"]
+    L3 --> L4["The token authorizes<br/>every request; the server<br/>and user ids name<br/>the catalogue"]
   end
 
   subgraph IN["Into the catalogue, which the sync pass applies to Kodi"]
@@ -159,7 +159,7 @@ flowchart TB
     subgraph E0["Complete listing"]
       direction LR
       E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention,<br/>every fullUpdateInterval days if set"] --> E3["GET /UserViews<br/>GET /Items per library and kind<br/>paged · SpecialFeatures<br/>collection members"]
-      E3 --> E4["Publish in one transaction;<br/>what a completed listing<br/>left out is tombstoned"]
+      E3 --> E4["Publish in one<br/>transaction; what a<br/>completed listing left<br/>out is tombstoned"]
       E4 --> E5[("catalogue<br/>kofin.db")]
     end
 
@@ -176,7 +176,7 @@ flowchart TB
     subgraph C0["Catch-up"]
       direction LR
       C1["At start, every 30 min,<br/>on reconnect or wake"]
-      subgraph CF["a queue plugin's feed, the best first"]
+      subgraph CF["a queue plugin's feed"]
         direction TB
         C2["GET /Kofin/SyncQueue?since=…<br/>Kofin Sync Queue plugin"]
         C3["KodiSyncQueue GetItems"]
@@ -184,7 +184,7 @@ flowchart TB
       end
       C1 --> CF
       CF --> C4["Removed: tombstone<br/>Changed: GET /Items?Ids=…<br/>User data: merged"]
-      C1 -->|"no queue plugin"| C6["GET /Items?MinDateLastSaved=…<br/>per library: what changed;<br/>a deletion goes unseen"]
+      C1 --> C6["No queue plugin:<br/>GET /Items?<br/>MinDateLastSaved=…<br/>per library, what changed;<br/>a deletion goes unseen"]
       C4 & C6 --> C5[("catalogue<br/>kofin.db")]
     end
 
