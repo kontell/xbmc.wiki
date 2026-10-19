@@ -93,9 +93,9 @@ flowchart TB
       U6 --> G6
     end
 
-    subgraph R9["6 · Bind the movie folders again"]
+    subgraph R9["6 · Bind the movie folders"]
       direction LR
-      H9["VideoLibrary.SetSourceContent<br/>for each movie folder"]
+      H9["VideoLibrary.SetSourceContent<br/>with noupdate, on each movie<br/>folder not yet bound"]
     end
 
     R1 --> R3 --> R4 --> R5 --> R6 --> R9
