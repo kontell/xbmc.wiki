@@ -1,0 +1,165 @@
+Kodi throws a music playlist away without memory: a new album replaces it, a video or a stop loses the place in it, and a quit drops it. The [script.music.restore](https://github.com/kontell/script.music.restore) add-on keeps a history of them from outside. #20–#22 move it into core, where the playlist player records each playlist at the moment it lets it go.
+
+## Today
+
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 260
+    nodeSpacing: 24
+    rankSpacing: 36
+    padding: 10
+---
+flowchart TB
+  subgraph KEY["Key"]
+    direction LR
+    KE["Existing Kodi interface"] ~~~ KG["What it cannot do"] ~~~ KK["Add-on or skin"]
+  end
+
+  subgraph K0["Kodi lets the music playlist go"]
+    direction LR
+    subgraph TG[" "]
+      direction TB
+      t1["A new album or<br/>playlist replaces it"]
+      t2["A video<br/>interrupts it"]
+      t3["A stop, or the<br/>end of the list"]
+      t4["Kodi quits"]
+      t1 ~~~ t2 ~~~ t3 ~~~ t4
+    end
+    TG --> t5["Kodi keeps no copy:<br/>the tracks and the place<br/>in them are gone"]
+  end
+
+  subgraph A0["script.music.restore records it from outside"]
+    direction LR
+    a1["Announcements:<br/>Playlist.OnAdd, Playlist.OnClear,<br/>Player.OnStop, System.OnQuit"]
+    subgraph AG[" "]
+      direction TB
+      a2["A shadow copy of the playlist,<br/>re-read 250 ms after<br/>each burst of OnAdd"]
+      a3["OnClear comes after the list<br/>is empty, when Kodi already<br/>answers with the new playlist"]
+      a4["OnStop is held for 1.5 s, and<br/>the position is sampled once<br/>a second and reconciled"]
+      a2 ~~~ a3 ~~~ a4
+    end
+    a1 --> AG
+    AG --> a5["queues.json and<br/>a preview index"]
+  end
+
+  subgraph B0["It restores from outside"]
+    direction LR
+    b1["The skin's button runs<br/>the add-on's script"] --> b2["A select dialog<br/>from Python"]
+    b2 --> b3["Plays two items first, then<br/>builds the rest over JSON-RPC"]
+    subgraph BG[" "]
+      direction TB
+      b4["Maps library ids: a revision<br/>cache, a read-only SQLite<br/>scan, paged GetSongs"]
+      b5["Repairs the list, repoints<br/>plugin paths, and locks the<br/>recorder out of its own restore"]
+      b4 ~~~ b5
+    end
+    b3 --> BG
+  end
+
+  subgraph C0["What it costs"]
+    direction LR
+    c1["3,120 lines of Python,<br/>and a service running<br/>all session"] ~~~ c2["A Python interpreter<br/>starts for the button"] ~~~ c3["The position is wrong<br/>while a video takes over"] ~~~ c4["A long playlist restores<br/>as a background build<br/>with repairs"]
+  end
+
+  KEY ~~~ K0
+  K0 --> A0 --> B0
+  B0 ~~~ C0
+
+  classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
+  classDef gap fill:#fff5f5,stroke:#e03131,stroke-dasharray:4 3,color:#5c0f0f
+  classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
+  classDef row fill:none,stroke:#adb5bd,color:#868e96
+  classDef group fill:none,stroke:none
+  class KE,a1,b2 existing
+  class KG,t5,c1,c2,c3,c4 gap
+  class KK,t1,t2,t3,t4,a2,a3,a4,a5,b1,b3,b4,b5 neutral
+  class KEY,K0,A0,B0,C0 row
+  class TG,AG,BG group
+```
+
+## With #20–#22
+
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 260
+    nodeSpacing: 24
+    rankSpacing: 36
+    padding: 10
+---
+flowchart TB
+  subgraph KEY["Key"]
+    direction LR
+    KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KK["Add-on or skin"]
+  end
+
+  subgraph R1["1 · Record where Kodi lets the playlist go · #20"]
+    direction LR
+    subgraph HG[" "]
+      direction TB
+      h1["ClearPlaylist() and Clear():<br/>before the list empties"]
+      h2["Reset() and SetCurrentPlaylist()<br/>while music is current:<br/>a video takes over"]
+      h3["PlayNext() off the end:<br/>played through"]
+      h4["CApplication::StopPlaying()<br/>and Stop(): a stop or a quit,<br/>before the player closes"]
+      h1 ~~~ h2 ~~~ h3 ~~~ h4
+    end
+    HG --> r1["RecordMusicPlaylist(): the tracks,<br/>the track playing and its second,<br/>once one of its items started,<br/>and not in party mode"]
+    subgraph RG[" "]
+      direction TB
+      r2["playlisthistory.xml in the<br/>profile, newest first; a repeat<br/>of the newest is skipped"]
+      r3["Keeps 20, or 5–100<br/>in the settings · #21"]
+      r2 ~~~ r3
+    end
+    r1 --> RG
+  end
+
+  subgraph R2["2 · Ask for it back"]
+    direction LR
+    s1["Restore playlist heads<br/>Estuary's music row · #22"] --> s3["Playlist.Restore · #20"]
+    s3 --> s4["The select dialog with details:<br/>thumb, title, two lines"]
+    s2["Perform on startup: Restore<br/>the last music playlist · #21"] --> s5["Playlist.Restore(latest) · #20"]
+  end
+
+  subgraph R3["3 · Restore · #20"]
+    direction LR
+    u1["GetSongsByPath,<br/>one query per folder"] --> u2["A CFileItem per track: the<br/>library song at the saved path,<br/>or the saved facts"]
+    u2 --> u3["A start offset on the<br/>current track; shuffle off"]
+    subgraph UG[" "]
+      direction TB
+      u4["Clear, Reset, Add,<br/>Play(position)"]
+      u5["Start paused, or from<br/>the track's start · #21"]
+      u4 ~~~ u5
+    end
+    u3 --> UG
+  end
+
+  subgraph AF["Afterwards"]
+    direction LR
+    k1["script.music.restore keeps Kodi 21<br/>and 22; on 23 its service stands down<br/>and its script calls Playlist.Restore"]
+  end
+
+  KEY ~~~ R1
+  R1 --> R2 --> R3
+  R3 ~~~ AF
+
+  classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
+  classDef added fill:#ffe8cc,stroke:#e8590c,color:#3d1d00
+  classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
+  classDef row fill:none,stroke:#adb5bd,color:#868e96
+  classDef group fill:none,stroke:none
+  class KE,s4,u1,u4 existing
+  class KA,h1,h2,h3,h4,r1,r2,r3,s1,s2,s3,s5,u2,u3,u5 added
+  class KK,k1 neutral
+  class KEY,R1,R2,R3,AF row
+  class HG,RG,UG group
+```
+
+## Status
+
+| PR | Change | Depends on | Status |
+| --- | --- | --- | --- |
+| [#20](https://github.com/kontell/xbmc/pull/20) | \[PlayListPlayer\] Keep the music playlists playback leaves behind |  | Drafted on kontell/xbmc |
+| [#21](https://github.com/kontell/xbmc/pull/21) | \[Settings\] Size the playlist history and choose how it restores | #20 | Drafted on kontell/xbmc |
+| [#22](https://github.com/kontell/xbmc/pull/22) | \[Estuary\] Offer Restore playlist in the music categories row | #20 | Drafted on kontell/xbmc |
