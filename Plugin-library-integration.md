@@ -1,4 +1,4 @@
-[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library as a plugin source, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen.
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen.
 
 ## Kofin and Kodi
 
@@ -24,63 +24,60 @@ flowchart TB
 
   subgraph PASS["Kofin's sync pass, in order"]
     direction TB
-    subgraph R1["1 · Bind"]
-      direction LR
-      K1["Bind each library folder<br/>as a plugin source"] --> H1["VideoLibrary.SetSourceContent"]
-    end
-
-    subgraph R2["2 · Remove"]
+    subgraph R1["1 · Remove"]
       direction LR
       K2["Remove deleted items<br/>and deselected libraries"]
       H2a["VideoLibrary.Remove*"]
       H2b["VideoLibrary.SetSourceContent<br/>clearmode: remove"]
       A3["RemoveContentForPath:<br/>one transaction, one refresh,<br/>emptied sets deleted · #3"]
-      K2 -->|item| H2a
-      K2 -->|library| H2b --> A3
+      H2m["AudioLibrary.Scan of the album<br/>folder, now listed without the<br/>song; its album and artist<br/>go with their last song"]
+      K2 -->|"video item"| H2a
+      K2 -->|"video library"| H2b --> A3
+      K2 -->|song| H2m
     end
 
-    subgraph R3["3 · Scan changed folders, one at a time"]
+    subgraph R3["2 · Scan changed folders, one at a time"]
       direction LR
-      H3["VideoLibrary.Scan<br/>AudioLibrary.Scan"] --> C3["Kodi's scanner lists<br/>Kofin's plugin folders"]
+      H3["AudioLibrary.Scan,<br/>then for video<br/>SetSourceContent<br/>on new folders and<br/>VideoLibrary.Scan"] --> C3["Kodi's scanner lists<br/>Kofin's plugin folders"]
       subgraph G3["each ListItem"]
         direction TB
         H3b["ListItem and InfoTag setters<br/>xbmcplugin.addDirectoryItems"]
         A8["InfoTagVideo<br/>.setHasVideoVersions<br/>.setIsDefaultVideoVersion · #8"]
         A9["AudioStreamDetail.setFlags<br/>SubtitleStreamDetail.setFlags · #9"]
-        A13["InfoTagMusic<br/>.setDateAdded · #13"]
+        A13["InfoTagMusic.setDateAdded,<br/>used where the file has no date<br/>and songs are not dated<br/>by the scan · #13"]
         H3b ~~~ A8 ~~~ A9 ~~~ A13
       end
       C3 --> G3
       subgraph D3["in the databases"]
         direction TB
         DB[("MyVideos<br/>MyMusic")]
-        A4["SQLite WAL · #4"]
-        A5["Name lookup indexes · #5"]
+        A4["SQLite WAL, except on<br/>a network filesystem · #4"]
+        A5["Case-insensitive name indexes<br/>in SQLite MyVideos: actors,<br/>studios, tags · #5"]
         A12["Episodes keep their tags,<br/>and tag rules match them · #12"]
         DB ~~~ A4 ~~~ A5 ~~~ A12
       end
       G3 --> D3
     end
 
-    subgraph R4["4 · Read back and patch"]
+    subgraph R4["3 · Read back and patch"]
       direction LR
       H4a["VideoLibrary.Get*<br/>AudioLibrary.Get*"]
       subgraph G4["patch what differs"]
         direction TB
-        H4b["Set*Details · Refresh*"]
-        A6["VideoLibrary.SetSeasonDetails<br/>plot · #6"]
+        H4b["Set*Details · Refresh*;<br/>albums and artists before<br/>the video scan"]
+        A6["VideoLibrary.SetSeasonDetails<br/>plot, where an empty plot<br/>leaves the old one · #6"]
         A12b["VideoLibrary.SetEpisodeDetails<br/>tag · #12"]
         H4b ~~~ A6 ~~~ A12b
       end
       H4a --> G4
     end
 
-    subgraph R5["5 · Remove a collection the server deleted"]
+    subgraph R5["4 · Remove a collection the server deleted"]
       direction LR
       A7["VideoLibrary.RemoveMovieSet · #7"]
     end
 
-    subgraph R6["6 · Clean a movie that lost a version or extra"]
+    subgraph R6["5 · Clean a movie that lost a version or extra"]
       direction LR
       H6["VideoLibrary.Clean<br/>directory: the movie's folder"]
       U6["Clean library<br/>(viewer)"]
@@ -96,13 +93,18 @@ flowchart TB
       U6 --> G6
     end
 
-    R1 --> R2 --> R3 --> R4 --> R5 --> R6
+    subgraph R9["6 · Bind the movie folders again"]
+      direction LR
+      H9["VideoLibrary.SetSourceContent<br/>for each movie folder"]
+    end
+
+    R1 --> R3 --> R4 --> R5 --> R6 --> R9
   end
 
   subgraph R7["Playback"]
     direction LR
     U7["Viewer plays<br/>a library item"] --> K7["Kofin resolves<br/>the stream"]
-    K7 --> H7["setResolvedUrl<br/>with chapter#lt;n#gt; art"]
+    K7 --> H7["setResolvedUrl with chapter#lt;n#gt;<br/>art: tagged chapters, direct<br/>play of the item's own file"]
     H7 --> A11["The chapter list shows<br/>chapter art · #11"]
   end
 
@@ -121,10 +123,10 @@ flowchart TB
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
-  class KE,H1,H2a,H2b,H3,H3b,H4a,H4b,H6,H6b,H7,H8 existing
+  class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9 existing
   class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13 added
-  class KK,JF,JF2,CAT,K1,K2,K7,K8,C3,DB,U6,U7 neutral
-  class KEY,R0,PASS,R1,R2,R3,R4,R5,R6,R7,R8 row
+  class KK,JF,JF2,CAT,K2,K7,K8,C3,DB,U6,U7 neutral
+  class KEY,R0,PASS,R1,R3,R4,R5,R6,R9,R7,R8 row
   class G3,D3,G4,G6 group
 ```
 
@@ -149,15 +151,15 @@ flowchart TB
     direction LR
     L1["Discovery<br/>UDP 7359"] --> L2["GET /System/Info/Public"]
     L2 --> L3["Quick Connect, or<br/>POST /Users/AuthenticateByName"]
-    L3 --> L4["Token and user id key<br/>every request and the catalogue"]
+    L3 --> L4["The token authorizes each request;<br/>the server and user ids<br/>name the catalogue"]
   end
 
   subgraph IN["Into the catalogue, which the sync pass applies to Kodi"]
     direction TB
     subgraph E0["Complete listing"]
       direction LR
-      E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention"] --> E3["GET /UserViews<br/>GET /Items per library and kind<br/>paged · SpecialFeatures<br/>collection members"]
-      E3 --> E4["Publish; anything<br/>the listing left out<br/>is tombstoned"]
+      E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention,<br/>every fullUpdateInterval days if set"] --> E3["GET /UserViews<br/>GET /Items per library and kind<br/>paged · SpecialFeatures<br/>collection members"]
+      E3 --> E4["Publish in one transaction;<br/>what a completed listing<br/>left out is tombstoned"]
       E4 --> E5[("catalogue<br/>kofin.db")]
     end
 
@@ -174,15 +176,16 @@ flowchart TB
     subgraph C0["Catch-up"]
       direction LR
       C1["At start, every 30 min,<br/>on reconnect or wake"]
-      subgraph CF["the best feed the server has"]
+      subgraph CF["a queue plugin's feed, the best first"]
         direction TB
         C2["GET /Kofin/SyncQueue?since=…<br/>Kofin Sync Queue plugin"]
-        C3["KodiSyncQueue GetItems,<br/>else /Items?MinDateLastSaved=…"]
+        C3["KodiSyncQueue GetItems"]
         C2 ~~~ C3
       end
       C1 --> CF
       CF --> C4["Removed: tombstone<br/>Changed: GET /Items?Ids=…<br/>User data: merged"]
-      C4 --> C5[("catalogue<br/>kofin.db")]
+      C1 -->|"no queue plugin"| C6["GET /Items?MinDateLastSaved=…<br/>per library: what changed;<br/>a deletion goes unseen"]
+      C4 & C6 --> C5[("catalogue<br/>kofin.db")]
     end
 
     E0 ~~~ W0 ~~~ C0
@@ -221,7 +224,7 @@ flowchart TB
 
   subgraph A0["Artwork"]
     direction LR
-    A1["Image tags<br/>in the catalogue"] --> A2["ListItem art<br/>/Items/{id}/Images/{type}?tag=…<br/>chapter#lt;n#gt;: /Items/{id}/Images/Chapter/{n}"]
+    A1["Image tags<br/>in the catalogue"] --> A2["ListItem art<br/>/Items/{id}/Images/{type}?tag=…<br/>chapter#lt;n#gt;: /Items/{id}/Images/Chapter/{n−1}"]
     A2 --> A3["Kodi fetches each image<br/>from Jellyfin itself"]
   end
 
@@ -232,7 +235,7 @@ flowchart TB
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
-  class KJ,L1,L2,L3,E3,W1,W2,W3,W4,C2,C3,U4,P2,P3,P4,P6,A3 jellyfin
+  class KJ,L1,L2,L3,E3,W1,W2,W3,W4,C2,C3,C6,U4,P2,P3,P4,P6,A3 jellyfin
   class KE,U1,P1,P5,A2 existing
   class KK,L4,E1,E4,E5,W5,W6,W7,C1,C4,C5,U2,U3,U6,P7,A1 neutral
   class KEY,L0,IN,E0,W0,C0,OUT,U0,P0,R0,A0 row
