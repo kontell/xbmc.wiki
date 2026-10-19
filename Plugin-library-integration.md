@@ -1,4 +1,4 @@
-[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library as a plugin source, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 requires all thirteen.
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library as a plugin source, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen.
 
 ## Kofin and Kodi
 
