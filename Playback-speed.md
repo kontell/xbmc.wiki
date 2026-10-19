@@ -58,7 +58,7 @@ flowchart TB
     subgraph P1["Play"]
       direction LR
       e1["Kofin, Kotome or pvr.kofin<br/>sets inputstream.tempo, tempo<br/>and tempo_file on the item"] --> e2["Kodi opens the stream<br/>through the inputstream API"]
-      e2 --> e3["The add-on demuxes, puts the audio<br/>through atempo and re-stamps<br/>every packet at the output rate"]
+      e2 --> e3["The add-on demuxes, runs<br/>the audio through atempo<br/>and re-stamps every packet<br/>at the output rate"]
       e3 --> e4["Kodi plays it at 1×"]
     end
 
@@ -145,8 +145,13 @@ flowchart TB
   subgraph AE["3 · AudioEngine"]
     direction LR
     e1["IAEStream::SetResampleRatio"] --> e2["The requested ratio is kept<br/>through the sync servo, a flush<br/>and a re-configure; sync is<br/>measured in the stream's time · #14"]
-    e2 --> e3["The resampler within the atempo<br/>threshold, pitch-corrected atempo<br/>beyond it"]
-    e3 --- n14["atempo's range is 0.5–100 · #14"]
+    subgraph AEG[" "]
+      direction TB
+      e3["The resampler within the atempo<br/>threshold, pitch-corrected atempo<br/>beyond it"]
+      n14["atempo's range is 0.5–100 · #14"]
+      e3 ~~~ n14
+    end
+    e2 --> AEG
   end
 
   subgraph RB["4 · Read it back"]
@@ -177,7 +182,7 @@ flowchart TB
   class KA,n15,v2,n16,n17,n25,m1,m2,e2,n14,r1,r2,r3 added
   class KK,q1,k1,k2 neutral
   class KEY,ASK,VID,MUS,AE,RB,AFTER row
-  class ASKG,VIDG group
+  class ASKG,VIDG,AEG group
 ```
 
 ## Status
