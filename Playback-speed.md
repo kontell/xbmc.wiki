@@ -1,4 +1,4 @@
-Kodi's own tempo plays video only, and only with **Sync playback to display** on, so Kofin's SyncPlay, Kotome and pvr.kofin take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #14–#19 and #25 give both of Kodi's players a tempo with the display clock off, and add the readouts a controller needs.
+In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (webOS's own media pipeline aside); PAPlayer has none. So Kofin's SyncPlay, Kotome 1.1 and pvr.kofin for Kodi 21 and 22 take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #14–#19 and #25 give both of Kodi's players a tempo with the display clock off, and add the readouts a controller needs.
 
 ## Today
 
@@ -19,7 +19,7 @@ flowchart TB
 
   subgraph CORE["Route 1 · Kodi's own tempo"]
     direction TB
-    subgraph V1["Video, with Sync playback to display on"]
+    subgraph V1["VideoPlayer, with Sync playback to display on"]
       direction LR
       a1["The viewer, or a caller:<br/>Player.SetTempo<br/>PlayerControl(Tempo…)<br/>OSD play speed"] --> a2["The clock runs<br/>at the tempo"]
       a2 --> a3["The sync servo resamples<br/>the audio to the clock"]
@@ -27,17 +27,17 @@ flowchart TB
         direction TB
         a4["Plays at 0.75–1.55×,<br/>or up to 2× with maxtempo"]
         g1["No passthrough"]
-        g2["A rate error up to 4 % where<br/>the panel's refresh is not<br/>a multiple of the frame rate"]
+        g2["A rate error where the panel's<br/>refresh is not a multiple of the<br/>frame rate: 4.3 % measured,<br/>23.976 fps at 50 Hz"]
         a4 ~~~ g1 ~~~ g2
       end
       a3 --> V1R
     end
 
-    subgraph V2["Video, with Sync playback to display off (the default)"]
+    subgraph V2["VideoPlayer, with Sync playback to display off (the default)"]
       direction LR
       b1["A clock at the tempo"] --> b2["The sync servo sets the audio's<br/>resample ratio back to 1.0<br/>on every pass"]
       b2 --> b3["The audio plays at 1×<br/>and drags the clock back"]
-      b3 --> b4["So CanTempo() follows the setting,<br/>and the OSD hides the control"]
+      b3 --> b4["So CanTempo() follows the setting,<br/>except on webOS's own media<br/>pipeline, and the OSD hides<br/>the control"]
     end
 
     subgraph V3["Other limits"]
@@ -57,7 +57,7 @@ flowchart TB
     direction TB
     subgraph P1["Play"]
       direction LR
-      e1["Kofin, Kotome or pvr.kofin<br/>sets inputstream.tempo, tempo<br/>and tempo_file on the item"] --> e2["Kodi opens the stream<br/>through the inputstream API"]
+      e1["Kofin 0.95, Kotome 1.1, or pvr.kofin<br/>for Kodi 21 and 22, sets<br/>inputstream.tempo, tempo and<br/>tempo_file on the item"] --> e2["Kodi opens the stream<br/>through the inputstream API"]
       e2 --> e3["The add-on demuxes, runs<br/>the audio through atempo<br/>and re-stamps every packet<br/>at the output rate"]
       e3 --> e4["Kodi plays it at 1×"]
     end
@@ -66,12 +66,12 @@ flowchart TB
       direction LR
       f1["The caller writes<br/>the tempo file"] --> f2["The add-on polls it every 250 ms<br/>and applies it at the demux head"]
       f2 --> f3["The add-on writes &lt;tempo_file&gt;.state:<br/>tempo, source_ms, player_ms"]
-      f3 --> f4["Kofin SyncPlay confirms the rate,<br/>and places a live group<br/>on source_ms"]
+      f3 --> f4["Kofin SyncPlay confirms the rate,<br/>and maps the player's time onto<br/>source_ms to place a live group"]
     end
 
     subgraph P3["What it costs"]
       direction LR
-      g3["Every audio track<br/>becomes PCM:<br/>no passthrough"] ~~~ g4["Dolby Vision<br/>signalling lost<br/>on Android"] ~~~ g5["A held rate re-detects<br/>the frame rate:<br/>a renderer rebuild"] ~~~ g6["PAPlayer seeking<br/>needs xbmc#28179,<br/>closed unmerged"]
+      g3["Every audio track<br/>becomes PCM:<br/>no passthrough"] ~~~ g4["Dolby Vision<br/>signalling lost<br/>on Android"] ~~~ g5["A held rate re-detects<br/>the frame rate, and can<br/>cost a renderer rebuild<br/>after a seek"] ~~~ g6["PAPlayer seeking<br/>needs xbmc#28179,<br/>closed unmerged"]
     end
 
     P1 ~~~ P2 ~~~ P3
@@ -110,11 +110,11 @@ flowchart TB
 
   subgraph ASK["1 · Ask for a tempo"]
     direction LR
-    q1["The viewer, Kofin SyncPlay,<br/>Kotome"]
+    q1["The viewer, or a caller<br/>such as Kotome 1.90"]
     subgraph ASKG[" "]
       direction TB
       h1["Player.SetTempo<br/>PlayerControl(Tempo…)<br/>the video OSD's play speed"]
-      n15["A play speed button<br/>in the music OSD; alt+left/right<br/>in the music windows · #15"]
+      n15["A play speed button<br/>in the music OSD; alt+left/right<br/>in the visualisation · #15"]
       h1 ~~~ n15
     end
     q1 --> ASKG
@@ -131,7 +131,7 @@ flowchart TB
       direction TB
       n16["CanTempo() is true;<br/>passthrough is off while<br/>a tempo is asked for · #16"]
       n17["0.5–5×, capped by maxtempo;<br/>a tempo is told from trickplay<br/>by its flag · #17"]
-      n25["Realtime streams too, back to 1×<br/>at the live edge · #25"]
+      n25["Realtime streams with a time range<br/>too; above 1×, half a second with<br/>nothing to read is taken as the<br/>live edge, and it drops to 1× · #25"]
       n16 ~~~ n17 ~~~ n25
     end
     v2 --- VIDG
@@ -139,12 +139,19 @@ flowchart TB
 
   subgraph MUS["2 · PAPlayer"]
     direction LR
-    m1["SetTempo: 1/tempo on the playing<br/>stream and the one prepared<br/>for the next track · #15"] --> m2["Position and bookmark<br/>scaled by the tempo · #15"]
+    m1["SetTempo: 1/tempo on the<br/>playing stream and the one<br/>prepared for the next<br/>track · #15"]
+    subgraph MUSG[" "]
+      direction TB
+      m2["Position and bookmarks<br/>count the audio still<br/>queued in content time · #15"]
+      m3["A passthrough track stays<br/>at 1×, and SupportsTempo()<br/>says so; nothing switches<br/>it to decoding · #15"]
+      m2 ~~~ m3
+    end
+    m1 --> MUSG
   end
 
   subgraph AE["3 · AudioEngine"]
     direction LR
-    e1["IAEStream::SetResampleRatio"] --> e2["The requested ratio is kept<br/>through the sync servo, a flush<br/>and a re-configure; sync is<br/>measured in the stream's time · #14"]
+    e1["IAEStream::SetResampleRatio"] --> e2["The requested ratio is remembered<br/>across a flush and a re-configure,<br/>and applies while the sync servo<br/>is not resampling; sync is measured<br/>in the stream's time · #14"]
     subgraph AEG[" "]
       direction TB
       e3["The resampler within the atempo<br/>threshold, pitch-corrected atempo<br/>beyond it"]
@@ -156,12 +163,12 @@ flowchart TB
 
   subgraph RB["4 · Read it back"]
     direction LR
-    r1["Player.GetProperties tempo,<br/>and tempo beside speed<br/>in notifications · #16"] ~~~ r2["time moves on<br/>between updates · #18"] ~~~ r3["presentationtime: the position<br/>on the stream's own clock,<br/>from the demuxer or<br/>INPUTSTREAM_TIMES · #19"]
+    r1["Player.GetProperties tempo,<br/>and tempo beside speed<br/>in notifications · #16"] ~~~ r2["time moves on<br/>between updates · #18"] ~~~ r3["presentationtime, VideoPlayer's:<br/>the position on the stream's own<br/>clock, from FFmpeg's demuxer or an<br/>add-on's INPUTSTREAM_TIMES;<br/>null when unknown · #19"]
   end
 
   subgraph AFTER["The callers"]
     direction LR
-    k1["Kofin SyncPlay and Kotome<br/>play the plain stream and<br/>call Player.SetTempo"] ~~~ k2["inputstream.tempo stays for<br/>Kodi 21 and 22, and for live<br/>groups until their add-on<br/>fills the new field"]
+    k1["Kotome 1.90 plays the plain stream<br/>and calls Player.SetTempo, and<br/>pvr.kofin 23.18 has dropped<br/>inputstream.tempo"] ~~~ k2["Kofin SyncPlay has yet to follow;<br/>inputstream.tempo stays for Kodi 21<br/>and 22, and live groups wait on their<br/>add-on filling the new field"]
   end
 
   KEY ~~~ ASK
@@ -179,10 +186,10 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,h1,v1,w2,e1,e3 existing
-  class KA,n15,v2,n16,n17,n25,m1,m2,e2,n14,r1,r2,r3 added
+  class KA,n15,v2,n16,n17,n25,m1,m2,m3,e2,n14,r1,r2,r3 added
   class KK,q1,k1,k2 neutral
   class KEY,ASK,VID,MUS,AE,RB,AFTER row
-  class ASKG,VIDG,AEG group
+  class ASKG,VIDG,MUSG,AEG group
 ```
 
 ## Status
