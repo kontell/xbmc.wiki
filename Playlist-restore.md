@@ -1,4 +1,4 @@
-Kodi throws a music playlist away without memory: a new album replaces it, a video or a stop loses the place in it, and a quit drops it. The [script.music.restore](https://github.com/kontell/script.music.restore) add-on keeps a history of them from outside. #20–#22 move it into core, where the playlist player records each playlist at the moment it lets it go.
+Kodi keeps no history of music playlists: a new album replaces the playlist, a video or a stop loses the place in it, and a quit drops it. The [script.music.restore](https://github.com/kontell/script.music.restore) add-on keeps a history of them from outside. #20–#22 move it into core, where the playlist player records each playlist, and the place in it, just before it is lost.
 
 ## Today
 
@@ -17,17 +17,22 @@ flowchart TB
     KE["Existing Kodi interface"] ~~~ KG["What it cannot do"] ~~~ KK["Add-on or skin"]
   end
 
-  subgraph K0["Kodi lets the music playlist go"]
+  subgraph K0["What Kodi loses"]
     direction LR
-    subgraph TG[" "]
+    subgraph TG1[" "]
       direction TB
       t1["A new album or<br/>playlist replaces it"]
+      t4["Kodi quits"]
+      t1 ~~~ t4
+    end
+    TG1 --> t5["The tracks and the place<br/>in them are gone"]
+    subgraph TG2[" "]
+      direction TB
       t2["A video<br/>interrupts it"]
       t3["A stop, or the<br/>end of the list"]
-      t4["Kodi quits"]
-      t1 ~~~ t2 ~~~ t3 ~~~ t4
+      t2 ~~~ t3
     end
-    TG --> t5["Kodi keeps no copy:<br/>the tracks and the place<br/>in them are gone"]
+    TG2 --> t6["The tracks stay, but the<br/>track and the second it<br/>reached are lost"]
   end
 
   subgraph A0["script.music.restore records it from outside"]
@@ -72,10 +77,10 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,a1,b2 existing
-  class KG,t5,c1,c2,c3,c4 gap
+  class KG,t5,t6,c1,c2,c3,c4 gap
   class KK,t1,t2,t3,t4,a2,a3,a4,a5,b1,b3,b4,b5 neutral
   class KEY,K0,A0,B0,C0 row
-  class TG,AG,BG group
+  class TG1,TG2,AG,BG group
 ```
 
 ## With #20–#22
@@ -95,7 +100,7 @@ flowchart TB
     KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KK["Add-on or skin"]
   end
 
-  subgraph R1["1 · Record where Kodi lets the playlist go · #20"]
+  subgraph R1["1 · Record before Kodi loses the playlist or its place · #20"]
     direction LR
     subgraph HG[" "]
       direction TB
