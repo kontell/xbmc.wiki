@@ -6,7 +6,10 @@
 ---
 config:
   flowchart:
-    wrappingWidth: 400
+    wrappingWidth: 260
+    nodeSpacing: 24
+    rankSpacing: 36
+    padding: 10
 ---
 flowchart TB
   subgraph KEY["Key"]
@@ -31,40 +34,38 @@ flowchart TB
       K2["Remove deleted items<br/>and deselected libraries"]
       H2a["VideoLibrary.Remove*"]
       H2b["VideoLibrary.SetSourceContent<br/>clearmode: remove"]
-      A3["RemoveContentForPath: one transaction,<br/>one refresh, emptied sets deleted · #3"]
+      A3["RemoveContentForPath:<br/>one transaction, one refresh,<br/>emptied sets deleted · #3"]
       K2 -->|item| H2a
       K2 -->|library| H2b --> A3
     end
 
-    subgraph R3["3 · Scan"]
+    subgraph R3["3 · Scan changed folders, one at a time"]
       direction LR
-      K3["Scan changed folders,<br/>one at a time"] --> H3["VideoLibrary.Scan<br/>AudioLibrary.Scan"]
-      H3 --> C3["Kodi's scanner lists<br/>plugin://plugin.video.kofin/native/…"]
-      C3 --> P3["Kofin builds<br/>the listing"]
+      H3["VideoLibrary.Scan<br/>AudioLibrary.Scan"] --> C3["Kodi's scanner lists<br/>Kofin's plugin folders"]
       subgraph G3["each ListItem"]
         direction TB
         H3b["ListItem and InfoTag setters<br/>xbmcplugin.addDirectoryItems"]
-        A8["InfoTagVideo.setHasVideoVersions<br/>InfoTagVideo.setIsDefaultVideoVersion · #8"]
+        A8["InfoTagVideo<br/>.setHasVideoVersions<br/>.setIsDefaultVideoVersion · #8"]
         A9["AudioStreamDetail.setFlags<br/>SubtitleStreamDetail.setFlags · #9"]
-        A13["InfoTagMusic.setDateAdded · #13"]
+        A13["InfoTagMusic<br/>.setDateAdded · #13"]
         H3b ~~~ A8 ~~~ A9 ~~~ A13
       end
-      P3 --> G3
-      G3 --> DB[("MyVideos<br/>MyMusic")]
+      C3 --> G3
       subgraph D3["in the databases"]
         direction TB
-        A12["Episodes keep their tags,<br/>and tag rules match them · #12"]
-        A5["Name lookup indexes · #5"]
+        DB[("MyVideos<br/>MyMusic")]
         A4["SQLite WAL · #4"]
-        A4 ~~~ A5 ~~~ A12
+        A5["Name lookup indexes · #5"]
+        A12["Episodes keep their tags,<br/>and tag rules match them · #12"]
+        DB ~~~ A4 ~~~ A5 ~~~ A12
       end
-      DB --- D3
+      G3 --> D3
     end
 
     subgraph R4["4 · Read back and patch"]
       direction LR
-      K4["Read back what Kodi filed,<br/>patch what differs"] --> H4a["VideoLibrary.Get*<br/>AudioLibrary.Get*"]
-      subgraph G4["patch"]
+      H4a["VideoLibrary.Get*<br/>AudioLibrary.Get*"]
+      subgraph G4["patch what differs"]
         direction TB
         H4b["Set*Details · Refresh*"]
         A6["VideoLibrary.SetSeasonDetails<br/>plot · #6"]
@@ -74,14 +75,14 @@ flowchart TB
       H4a --> G4
     end
 
-    subgraph R5["5 · Collections"]
+    subgraph R5["5 · Remove a collection the server deleted"]
       direction LR
-      K5["Remove a collection<br/>the server deleted"] --> A7["VideoLibrary.RemoveMovieSet · #7"]
+      A7["VideoLibrary.RemoveMovieSet · #7"]
     end
 
-    subgraph R6["6 · Dropped versions and extras"]
+    subgraph R6["6 · Clean a movie that lost a version or extra"]
       direction LR
-      K6["Clean the folder of a movie<br/>that lost a version or an extra"] --> H6["VideoLibrary.Clean<br/>directory: the movie's folder"]
+      H6["VideoLibrary.Clean<br/>directory: the movie's folder"]
       U6["Clean library<br/>(viewer)"]
       subgraph G6["Kodi's video clean"]
         direction TB
@@ -122,7 +123,7 @@ flowchart TB
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
   class KE,H1,H2a,H2b,H3,H3b,H4a,H4b,H6,H6b,H7,H8 existing
   class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13 added
-  class KK,JF,JF2,CAT,K1,K2,K3,P3,K4,K5,K6,K7,K8,C3,DB,U6,U7 neutral
+  class KK,JF,JF2,CAT,K1,K2,K7,K8,C3,DB,U6,U7 neutral
   class KEY,R0,PASS,R1,R2,R3,R4,R5,R6,R7,R8 row
   class G3,D3,G4,G6 group
 ```
@@ -133,7 +134,10 @@ flowchart TB
 ---
 config:
   flowchart:
-    wrappingWidth: 400
+    wrappingWidth: 260
+    nodeSpacing: 24
+    rankSpacing: 36
+    padding: 10
 ---
 flowchart TB
   subgraph KEY["Key"]
@@ -145,22 +149,21 @@ flowchart TB
     direction LR
     L1["Discovery<br/>UDP 7359"] --> L2["GET /System/Info/Public"]
     L2 --> L3["Quick Connect, or<br/>POST /Users/AuthenticateByName"]
-    L3 --> L4["Token and user id:<br/>key every request and the catalogue"]
+    L3 --> L4["Token and user id key<br/>every request and the catalogue"]
   end
 
   subgraph IN["Into the catalogue, which the sync pass applies to Kodi"]
     direction TB
     subgraph E0["Complete listing"]
       direction LR
-      E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention"] --> E2["GET /UserViews"]
-      E2 --> E3["GET /Items per library and kind, paged<br/>SpecialFeatures · collection members"]
-      E3 --> E4["Publish; anything the<br/>listing left out is tombstoned"]
+      E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention"] --> E3["GET /UserViews<br/>GET /Items per library and kind<br/>paged · SpecialFeatures<br/>collection members"]
+      E3 --> E4["Publish; anything<br/>the listing left out<br/>is tombstoned"]
       E4 --> E5[("catalogue<br/>kofin.db")]
     end
 
     subgraph W0["Live changes"]
       direction LR
-      W1["Websocket /socket"] --> W2["LibraryChanged"]
+      W1["Websocket<br/>/socket"] --> W2["LibraryChanged"]
       W1 --> W3["UserDataChanged"]
       W2 -->|"added, updated"| W4["GET /Items?Ids=…"]
       W2 -->|removed| W5["Tombstone"]
@@ -170,10 +173,15 @@ flowchart TB
 
     subgraph C0["Catch-up"]
       direction LR
-      C1["At start, every 30 min,<br/>on reconnect or wake"] --> C2["GET /Kofin/SyncQueue?since=…<br/>Kofin Sync Queue plugin"]
-      C2 -.->|"not installed"| C3["KodiSyncQueue GetItems,<br/>else /Items?MinDateLastSaved=…"]
-      C2 --> C4["Removed: tombstone<br/>Changed: GET /Items?Ids=…<br/>User data: merged"]
-      C3 --> C4
+      C1["At start, every 30 min,<br/>on reconnect or wake"]
+      subgraph CF["the best feed the server has"]
+        direction TB
+        C2["GET /Kofin/SyncQueue?since=…<br/>Kofin Sync Queue plugin"]
+        C3["KodiSyncQueue GetItems,<br/>else /Items?MinDateLastSaved=…"]
+        C2 ~~~ C3
+      end
+      C1 --> CF
+      CF --> C4["Removed: tombstone<br/>Changed: GET /Items?Ids=…<br/>User data: merged"]
       C4 --> C5[("catalogue<br/>kofin.db")]
     end
 
@@ -184,29 +192,36 @@ flowchart TB
     direction TB
     subgraph U0["Play state edited in Kodi"]
       direction LR
-      U1["Mark as watched, Reset resume<br/>VideoLibrary.OnUpdate"] --> U3["Outbox"]
-      U2["The pass's readback finds<br/>a viewer's change"] --> U3
-      U3 --> U4["POST /UserItems/{id}/UserData"]
-      U4 --> U5["GET /Items/{id}"]
-      U5 --> U6[("catalogue<br/>kofin.db")]
+      U1["Mark as watched,<br/>Reset resume<br/>VideoLibrary.OnUpdate"] --> U3["Outbox"]
+      U2["The pass's readback<br/>finds a viewer's change"] --> U3
+      U3 --> U4["POST /UserItems/{id}/UserData<br/>then GET /Items/{id}"]
+      U4 --> U6[("catalogue<br/>kofin.db")]
     end
 
     subgraph P0["Playback"]
       direction LR
-      P1["Kodi plays a library item:<br/>plugin://…?mode=play"] --> P2["GET /Items/{id}<br/>POST /Items/{id}/PlaybackInfo"]
-      P2 --> P3["/Videos or /Audio/{id}/stream?static=true,<br/>else the TranscodingUrl"]
-      P2 --> P4["Subtitles from their DeliveryUrl<br/>GET /MediaSegments/{id}"]
-      P3 & P4 --> P5["setResolvedUrl"]
-      P5 --> P6["POST /Sessions/Playing<br/>Progress every 10 s · Stopped"]
-      P6 --> P7["The server's UserDataChanged<br/>comes back as a live change"]
+      P1["Kodi plays a library item<br/>plugin://…?mode=play"] --> P2["GET /Items/{id}<br/>POST /Items/{id}/PlaybackInfo"]
+      subgraph PS["what Kofin hands Kodi"]
+        direction TB
+        P3["Direct: /Videos or /Audio/{id}/stream<br/>Transcode: the TranscodingUrl"]
+        P4["Subtitles from their DeliveryUrl<br/>GET /MediaSegments/{id}"]
+        P3 ~~~ P4
+      end
+      P2 --> PS
+      PS --> P5["setResolvedUrl"]
     end
 
-    U0 ~~~ P0
+    subgraph R0["While it plays"]
+      direction LR
+      P6["POST /Sessions/Playing<br/>Progress every 10 s · Stopped"] --> P7["The server's UserDataChanged<br/>comes back as a live change"]
+    end
+
+    U0 ~~~ P0 ~~~ R0
   end
 
   subgraph A0["Artwork"]
     direction LR
-    A1["Image tags<br/>in the catalogue"] --> A2["ListItem art: /Items/{id}/Images/{type}?tag=…<br/>chapter#lt;n#gt;: /Items/{id}/Images/Chapter/{n}"]
+    A1["Image tags<br/>in the catalogue"] --> A2["ListItem art<br/>/Items/{id}/Images/{type}?tag=…<br/>chapter#lt;n#gt;: /Items/{id}/Images/Chapter/{n}"]
     A2 --> A3["Kodi fetches each image<br/>from Jellyfin itself"]
   end
 
@@ -216,10 +231,12 @@ flowchart TB
   classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
-  class KJ,L1,L2,L3,E2,E3,W1,W2,W3,W4,C2,C3,U4,U5,P2,P3,P4,P6,A3 jellyfin
+  classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
+  class KJ,L1,L2,L3,E3,W1,W2,W3,W4,C2,C3,U4,P2,P3,P4,P6,A3 jellyfin
   class KE,U1,P1,P5,A2 existing
   class KK,L4,E1,E4,E5,W5,W6,W7,C1,C4,C5,U2,U3,U6,P7,A1 neutral
-  class KEY,L0,IN,E0,W0,C0,OUT,U0,P0,A0 row
+  class KEY,L0,IN,E0,W0,C0,OUT,U0,P0,R0,A0 row
+  class CF,PS group
 ```
 
 ## Status
