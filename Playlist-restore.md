@@ -37,10 +37,10 @@ flowchart TB
 
   subgraph A0["script.music.restore records it from outside"]
     direction LR
-    a1["Announcements:<br/>Playlist.OnAdd, Playlist.OnClear,<br/>Player.OnStop, System.OnQuit"]
+    a1["Announcements: Playlist.OnAdd,<br/>OnRemove and OnClear,<br/>Player.OnStop, System.OnQuit"]
     subgraph AG[" "]
       direction TB
-      a2["A shadow copy of the playlist,<br/>re-read 250 ms after<br/>each burst of OnAdd"]
+      a2["A shadow copy of the playlist,<br/>re-read once a burst of<br/>OnAdd or OnRemove settles"]
       a3["OnClear comes after the list<br/>is empty, when Kodi already<br/>answers with the new playlist"]
       a4["OnStop is held for 1.5 s, and<br/>the position is sampled once<br/>a second and reconciled"]
       a2 ~~~ a3 ~~~ a4
@@ -55,8 +55,8 @@ flowchart TB
     b2 --> b3["Plays two items first, then<br/>builds the rest over JSON-RPC"]
     subgraph BG[" "]
       direction TB
-      b4["Maps library ids: a revision<br/>cache, a read-only SQLite<br/>scan, paged GetSongs"]
-      b5["Repairs the list, repoints<br/>plugin paths, and locks the<br/>recorder out of its own restore"]
+      b4["Rebinds Kofin and Jellyfin<br/>songs by item id: a revision<br/>cache, read-only SQLite queries<br/>by folder, paged GetSongs"]
+      b5["Repairs the list and repoints<br/>plugin paths; meanwhile the<br/>recorder keeps the saved queue,<br/>not the half-built one"]
       b4 ~~~ b5
     end
     b3 --> BG
@@ -64,7 +64,7 @@ flowchart TB
 
   subgraph C0["What it costs"]
     direction LR
-    c1["3,120 lines of Python,<br/>and a service running<br/>all session"] ~~~ c2["A Python interpreter<br/>starts for the button"] ~~~ c3["The position is wrong<br/>while a video takes over"] ~~~ c4["A long playlist restores<br/>as a background build<br/>with repairs"]
+    c1["3,120 lines of Python,<br/>and a service running<br/>all session"] ~~~ c2["A Python interpreter<br/>starts for the button"] ~~~ c3["While a video takes over, Kodi<br/>reports the video playlist's<br/>index: the add-on places the<br/>track by the file playing"] ~~~ c4["A long playlist restores<br/>as a background build<br/>with repairs"]
   end
 
   KEY ~~~ K0
@@ -106,7 +106,7 @@ flowchart TB
       direction TB
       h1["ClearPlaylist() and Clear():<br/>before the list empties"]
       h2["Reset() and SetCurrentPlaylist()<br/>while music is current:<br/>a video takes over"]
-      h3["PlayNext() off the end:<br/>played through"]
+      h3["PlayNext() off the end:<br/>played through if the last<br/>track ended on its own"]
       h4["CApplication::StopPlaying()<br/>and Stop(): a stop or a quit,<br/>before the player closes"]
       h1 ~~~ h2 ~~~ h3 ~~~ h4
     end
@@ -130,10 +130,10 @@ flowchart TB
   subgraph R3["3 · Restore · #20"]
     direction LR
     u1["GetSongsByPath,<br/>one query per folder"] --> u2["A CFileItem per track: the<br/>library song at the saved path,<br/>or the saved facts"]
-    u2 --> u3["A start offset on the<br/>current track; shuffle off"]
+    u2 --> u3["Played through: track one.<br/>Otherwise the saved track,<br/>at its second if 5 s or more;<br/>shuffle off"]
     subgraph UG[" "]
       direction TB
-      u4["Clear, Reset, Add,<br/>Play(position)"]
+      u4["ClearPlaylist, Reset, Add,<br/>SetCurrentPlaylist(music),<br/>Play(position)"]
       u5["Start paused, or from<br/>the track's start · #21"]
       u4 ~~~ u5
     end
@@ -142,7 +142,7 @@ flowchart TB
 
   subgraph AF["Afterwards"]
     direction LR
-    k1["script.music.restore stays<br/>the answer on Kodi 21 and 22"]
+    k1["script.music.restore stays<br/>the answer on Kodi 21 and 22"] ~~~ k2["Core starts its own history:<br/>the add-on's is not imported"]
   end
 
   KEY ~~~ R1
@@ -156,7 +156,7 @@ flowchart TB
   classDef group fill:none,stroke:none
   class KE,s4,u1,u4 existing
   class KA,h1,h2,h3,h4,r1,r2,r3,s1,s2,s3,s5,u2,u3,u5 added
-  class KK,k1 neutral
+  class KK,k1,k2 neutral
   class KEY,R1,R2,R3,AF row
   class HG,RG,UG group
 ```
