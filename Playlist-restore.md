@@ -126,7 +126,7 @@ flowchart TB
     subgraph RG[" "]
       direction TB
       r2["playlisthistory.xml in the<br/>profile, newest first; a repeat<br/>of the newest is skipped"]
-      r3["Keeps 20, or 5–100<br/>in the settings · #21"]
+      r3["Keeps 20, or 5–100 in the<br/>settings; Off keeps and<br/>records none · #21"]
       r2 ~~~ r3
     end
     r1 --> RG
@@ -134,9 +134,9 @@ flowchart TB
 
   subgraph R2["2 · Ask for it back"]
     direction LR
-    s1["Restore playlist heads<br/>Estuary's music row · #22"] --> s3["Playlist.Restore · #20"]
+    s1["Restore playlist heads<br/>Estuary's music row while<br/>Playlist.HasHistory · #22"] --> s3["Playlist.Restore · #20"]
     s3 --> s4["The select dialog with details:<br/>thumb, title, two lines"]
-    s2["Perform on startup: Restore<br/>the last music playlist · #21"] --> s5["Playlist.Restore(latest) · #20"]
+    s2["Perform on startup: Restore<br/>the last music playlist,<br/>offered while the history<br/>is on · #21"] --> s5["Playlist.Restore(latest) · #20"]
   end
 
   subgraph R3["3 · Restore · #20"]
