@@ -142,7 +142,7 @@ flowchart TB
 
   subgraph AF["Afterwards"]
     direction LR
-    k1["script.music.restore keeps Kodi<br/>21 and 22; on 23 its service<br/>stands down and its script<br/>calls Playlist.Restore"]
+    k1["script.music.restore stays<br/>the answer on Kodi 21 and 22"]
   end
 
   KEY ~~~ R1
