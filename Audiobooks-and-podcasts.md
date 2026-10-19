@@ -102,7 +102,7 @@ flowchart TB
     c1["The item's chapters, or else<br/>the file's: those of the file<br/>playing, and none when<br/>fewer than two"] --> c2["Player.Chapter, ChapterName,<br/>the seek bar's markers and<br/>the chapter list"]
     subgraph CG[" "]
       direction TB
-      c3["Next and Previous step by<br/>chapter in the visualisation<br/>window and the music OSD,<br/>then on to the next file"]
+      c3["On a stream that can seek,<br/>Next and Previous step by<br/>chapter in the visualisation<br/>window and the music OSD,<br/>then on to the next file"]
       c4["Player.GetChapters<br/>answers for audio"]
       c3 ~~~ c4
     end
