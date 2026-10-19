@@ -1,0 +1,241 @@
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library as a plugin source, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 requires all thirteen.
+
+## Kofin and Kodi
+
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+  subgraph KEY["Key"]
+    direction LR
+    KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KK["Kofin, Jellyfin, unchanged Kodi"]
+  end
+
+  subgraph R0["Jellyfin → Kofin"]
+    direction LR
+    JF[("Jellyfin server")] -->|"changes, see the next chart"| CAT[("Kofin catalogue<br/>kofin.db")]
+  end
+
+  subgraph PASS["Kofin's sync pass, in order"]
+    direction TB
+    subgraph R1["1 · Bind"]
+      direction LR
+      K1["Bind each library folder<br/>as a plugin source"] --> H1["VideoLibrary.SetSourceContent"]
+    end
+
+    subgraph R2["2 · Remove"]
+      direction LR
+      K2["Remove deleted items<br/>and deselected libraries"]
+      H2a["VideoLibrary.Remove*"]
+      H2b["VideoLibrary.SetSourceContent<br/>clearmode: remove"]
+      A3["RemoveContentForPath: one transaction,<br/>one refresh, emptied sets deleted · #3"]
+      K2 -->|item| H2a
+      K2 -->|library| H2b --> A3
+    end
+
+    subgraph R3["3 · Scan"]
+      direction LR
+      K3["Scan changed folders,<br/>one at a time"] --> H3["VideoLibrary.Scan<br/>AudioLibrary.Scan"]
+      H3 --> C3["Kodi's scanner lists<br/>plugin://plugin.video.kofin/native/…"]
+      C3 --> P3["Kofin builds<br/>the listing"]
+      subgraph G3["each ListItem"]
+        direction TB
+        H3b["ListItem and InfoTag setters<br/>xbmcplugin.addDirectoryItems"]
+        A8["InfoTagVideo.setHasVideoVersions<br/>InfoTagVideo.setIsDefaultVideoVersion · #8"]
+        A9["AudioStreamDetail.setFlags<br/>SubtitleStreamDetail.setFlags · #9"]
+        A13["InfoTagMusic.setDateAdded · #13"]
+        H3b ~~~ A8 ~~~ A9 ~~~ A13
+      end
+      P3 --> G3
+      G3 --> DB[("MyVideos<br/>MyMusic")]
+      subgraph D3["in the databases"]
+        direction TB
+        A12["Episodes keep their tags,<br/>and tag rules match them · #12"]
+        A5["Name lookup indexes · #5"]
+        A4["SQLite WAL · #4"]
+        A4 ~~~ A5 ~~~ A12
+      end
+      DB --- D3
+    end
+
+    subgraph R4["4 · Read back and patch"]
+      direction LR
+      K4["Read back what Kodi filed,<br/>patch what differs"] --> H4a["VideoLibrary.Get*<br/>AudioLibrary.Get*"]
+      subgraph G4["patch"]
+        direction TB
+        H4b["Set*Details · Refresh*"]
+        A6["VideoLibrary.SetSeasonDetails<br/>plot · #6"]
+        A12b["VideoLibrary.SetEpisodeDetails<br/>tag · #12"]
+        H4b ~~~ A6 ~~~ A12b
+      end
+      H4a --> G4
+    end
+
+    subgraph R5["5 · Collections"]
+      direction LR
+      K5["Remove a collection<br/>the server deleted"] --> A7["VideoLibrary.RemoveMovieSet · #7"]
+    end
+
+    subgraph R6["6 · Dropped versions and extras"]
+      direction LR
+      K6["Clean the folder of a movie<br/>that lost a version or an extra"] --> H6["VideoLibrary.Clean<br/>directory: the movie's folder"]
+      U6["Clean library<br/>(viewer)"]
+      subgraph G6["Kodi's video clean"]
+        direction TB
+        H6b["check_exists:<br/>Kofin answers for each file"]
+        A1["No answer is an<br/>unavailable source · #1"]
+        A2["The add-on's answer<br/>is final · #2"]
+        A10["The clean reaches the movie's<br/>versions and extras · #10"]
+        H6b ~~~ A1 ~~~ A2 ~~~ A10
+      end
+      H6 --> G6
+      U6 --> G6
+    end
+
+    R1 --> R2 --> R3 --> R4 --> R5 --> R6
+  end
+
+  subgraph R7["Playback"]
+    direction LR
+    U7["Viewer plays<br/>a library item"] --> K7["Kofin resolves<br/>the stream"]
+    K7 --> H7["setResolvedUrl<br/>with chapter#lt;n#gt; art"]
+    H7 --> A11["The chapter list shows<br/>chapter art · #11"]
+  end
+
+  subgraph R8["Play state"]
+    direction LR
+    H8["xbmc.Player callbacks<br/>VideoLibrary.OnUpdate"] --> K8["Kofin reports<br/>play state"]
+    K8 --> JF2[("Jellyfin server")]
+  end
+
+  KEY ~~~ R0
+  R0 --> PASS
+  PASS ~~~ R7 ~~~ R8
+
+  classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
+  classDef added fill:#ffe8cc,stroke:#e8590c,color:#3d1d00
+  classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
+  classDef row fill:none,stroke:#adb5bd,color:#868e96
+  classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
+  class KE,H1,H2a,H2b,H3,H3b,H4a,H4b,H6,H6b,H7,H8 existing
+  class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13 added
+  class KK,JF,JF2,CAT,K1,K2,K3,P3,K4,K5,K6,K7,K8,C3,DB,U6,U7 neutral
+  class KEY,R0,PASS,R1,R2,R3,R4,R5,R6,R7,R8 row
+  class G3,D3,G4,G6 group
+```
+
+## Kofin and Jellyfin
+
+```mermaid
+---
+config:
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+  subgraph KEY["Key"]
+    direction LR
+    KJ["Jellyfin endpoint"] ~~~ KE["Existing Kodi interface"] ~~~ KK["Kofin"]
+  end
+
+  subgraph L0["Login"]
+    direction LR
+    L1["Discovery<br/>UDP 7359"] --> L2["GET /System/Info/Public"]
+    L2 --> L3["Quick Connect, or<br/>POST /Users/AuthenticateByName"]
+    L3 --> L4["Token and user id:<br/>key every request and the catalogue"]
+  end
+
+  subgraph IN["Into the catalogue, which the sync pass applies to Kodi"]
+    direction TB
+    subgraph E0["Complete listing"]
+      direction LR
+      E1["First sync, a newly selected library,<br/>Update or Repair library,<br/>a catch-up past the feed's retention"] --> E2["GET /UserViews"]
+      E2 --> E3["GET /Items per library and kind, paged<br/>SpecialFeatures · collection members"]
+      E3 --> E4["Publish; anything the<br/>listing left out is tombstoned"]
+      E4 --> E5[("catalogue<br/>kofin.db")]
+    end
+
+    subgraph W0["Live changes"]
+      direction LR
+      W1["Websocket /socket"] --> W2["LibraryChanged"]
+      W1 --> W3["UserDataChanged"]
+      W2 -->|"added, updated"| W4["GET /Items?Ids=…"]
+      W2 -->|removed| W5["Tombstone"]
+      W3 --> W6["Merged into<br/>the stored item"]
+      W4 & W5 & W6 --> W7[("catalogue<br/>kofin.db")]
+    end
+
+    subgraph C0["Catch-up"]
+      direction LR
+      C1["At start, every 30 min,<br/>on reconnect or wake"] --> C2["GET /Kofin/SyncQueue?since=…<br/>Kofin Sync Queue plugin"]
+      C2 -.->|"not installed"| C3["KodiSyncQueue GetItems,<br/>else /Items?MinDateLastSaved=…"]
+      C2 --> C4["Removed: tombstone<br/>Changed: GET /Items?Ids=…<br/>User data: merged"]
+      C3 --> C4
+      C4 --> C5[("catalogue<br/>kofin.db")]
+    end
+
+    E0 ~~~ W0 ~~~ C0
+  end
+
+  subgraph OUT["Back to Jellyfin"]
+    direction TB
+    subgraph U0["Play state edited in Kodi"]
+      direction LR
+      U1["Mark as watched, Reset resume<br/>VideoLibrary.OnUpdate"] --> U3["Outbox"]
+      U2["The pass's readback finds<br/>a viewer's change"] --> U3
+      U3 --> U4["POST /UserItems/{id}/UserData"]
+      U4 --> U5["GET /Items/{id}"]
+      U5 --> U6[("catalogue<br/>kofin.db")]
+    end
+
+    subgraph P0["Playback"]
+      direction LR
+      P1["Kodi plays a library item:<br/>plugin://…?mode=play"] --> P2["GET /Items/{id}<br/>POST /Items/{id}/PlaybackInfo"]
+      P2 --> P3["/Videos or /Audio/{id}/stream?static=true,<br/>else the TranscodingUrl"]
+      P2 --> P4["Subtitles from their DeliveryUrl<br/>GET /MediaSegments/{id}"]
+      P3 & P4 --> P5["setResolvedUrl"]
+      P5 --> P6["POST /Sessions/Playing<br/>Progress every 10 s · Stopped"]
+      P6 --> P7["The server's UserDataChanged<br/>comes back as a live change"]
+    end
+
+    U0 ~~~ P0
+  end
+
+  subgraph A0["Artwork"]
+    direction LR
+    A1["Image tags<br/>in the catalogue"] --> A2["ListItem art: /Items/{id}/Images/{type}?tag=…<br/>chapter#lt;n#gt;: /Items/{id}/Images/Chapter/{n}"]
+    A2 --> A3["Kodi fetches each image<br/>from Jellyfin itself"]
+  end
+
+  KEY ~~~ L0 --> IN --> OUT ~~~ A0
+
+  classDef jellyfin fill:#e5dbff,stroke:#7048e8,color:#1e0b4d
+  classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
+  classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
+  classDef row fill:none,stroke:#adb5bd,color:#868e96
+  class KJ,L1,L2,L3,E2,E3,W1,W2,W3,W4,C2,C3,U4,U5,P2,P3,P4,P6,A3 jellyfin
+  class KE,U1,P1,P5,A2 existing
+  class KK,L4,E1,E4,E5,W5,W6,W7,C1,C4,C5,U2,U3,U6,P7,A1 neutral
+  class KEY,L0,IN,E0,W0,C0,OUT,U0,P0,A0 row
+```
+
+## Status
+
+| PR | Change | Depends on | Status |
+| --- | --- | --- | --- |
+| [#1](https://github.com/kontell/xbmc/pull/1) | \[Video\]\[Database\] Treat a plugin that can't answer as an unavailable source |  | Drafted on kontell/xbmc |
+| [#2](https://github.com/kontell/xbmc/pull/2) | \[Video\]\[Database\] Clean a plugin's items by its add-on, not its source | #1 | Drafted on kontell/xbmc |
+| [#3](https://github.com/kontell/xbmc/pull/3) | \[Video\]\[Database\] Remove a path's content as one transaction |  | Drafted on kontell/xbmc |
+| [#4](https://github.com/kontell/xbmc/pull/4) | \[Database\] Use write-ahead logging for SQLite databases |  | Drafted on kontell/xbmc |
+| [#5](https://github.com/kontell/xbmc/pull/5) | \[Video\]\[Database\] Index names for case-insensitive lookups |  | Drafted on kontell/xbmc |
+| [#6](https://github.com/kontell/xbmc/pull/6) | \[JSON-RPC\] Set and read a season's plot |  | Drafted on kontell/xbmc |
+| [#7](https://github.com/kontell/xbmc/pull/7) | \[JSON-RPC\] Add VideoLibrary.RemoveMovieSet |  | Drafted on kontell/xbmc |
+| [#8](https://github.com/kontell/xbmc/pull/8) | \[Python\] Mark an InfoTagVideo as a version of its movie |  | Drafted on kontell/xbmc |
+| [#9](https://github.com/kontell/xbmc/pull/9) | \[Python\] Give AudioStreamDetail and SubtitleStreamDetail flags |  | Drafted on kontell/xbmc |
+| [#10](https://github.com/kontell/xbmc/pull/10) | \[Video\]\[Database\] Clean a movie's versions and extras with the movie | #1, #2 | Drafted on kontell/xbmc |
+| [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | Drafted on kontell/xbmc |
+| [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
+| [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |
