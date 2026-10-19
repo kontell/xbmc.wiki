@@ -37,8 +37,13 @@ flowchart TB
   subgraph R4["So Kotome 1.1 plays books as video"]
     direction LR
     k1["Video-tagged rows,<br/>so VideoPlayer plays them"] --> k2["inputstream.tempo<br/>for the speed"]
-    k2 --> k3["Resume from ResumeTime;<br/>the file's own chapters"]
-    k3 --> g8["One file per book:<br/>a book in several files<br/>plays only its first"]
+    subgraph KG4[" "]
+      direction TB
+      k3["Resume from ResumeTime;<br/>the file's own chapters"]
+      g8["One file per book:<br/>a book in several files<br/>plays only its first"]
+      k3 ~~~ g8
+    end
+    k2 --> KG4
   end
 
   KEY ~~~ R1
@@ -53,6 +58,8 @@ flowchart TB
   class KG,g1,g2,g3,g4,g5,g6,g7,g8 gap
   class KK,a1,k1,k2 neutral
   class KEY,R1,R2,R3,R4 row
+  classDef group fill:none,stroke:none
+  class KG4 group
 ```
 
 ## With #23, #24 and #30–#34
