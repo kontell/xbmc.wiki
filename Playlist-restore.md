@@ -142,10 +142,10 @@ flowchart TB
   subgraph R3["3 · Restore · #20"]
     direction LR
     u1["GetSongsByPath,<br/>one query per folder"] --> u2["A CFileItem per track: the<br/>library song at the saved path,<br/>or the saved facts"]
-    u2 --> u3["Played through: track one.<br/>Otherwise the saved track,<br/>at its second if 5 s or more;<br/>shuffle off"]
+    u2 --> u3["Played through: track one.<br/>Otherwise the saved track,<br/>at its second if 5 s or more"]
     subgraph UG[" "]
       direction TB
-      u4["ClearPlaylist, Reset, Add,<br/>SetCurrentPlaylist(music),<br/>Play(position)"]
+      u4["ClearPlaylist, Reset,<br/>shuffle off, Add,<br/>SetCurrentPlaylist(music),<br/>Play(position)"]
       u5["Start paused, or from<br/>the track's start · #21"]
       u4 ~~~ u5
     end
