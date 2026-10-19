@@ -64,7 +64,19 @@ flowchart TB
 
   subgraph C0["What it costs"]
     direction LR
-    c1["3,120 lines of Python,<br/>and a service running<br/>all session"] ~~~ c2["A Python interpreter<br/>starts for the button"] ~~~ c3["While a video takes over, Kodi<br/>reports the video playlist's<br/>index: the add-on places the<br/>track by the file playing"] ~~~ c4["A long playlist restores<br/>as a background build<br/>with repairs"]
+    subgraph CG1[" "]
+      direction TB
+      c1["3,120 lines of Python,<br/>and a service running<br/>all session"]
+      c2["A Python interpreter<br/>starts for the button"]
+      c1 ~~~ c2
+    end
+    subgraph CG2[" "]
+      direction TB
+      c3["While a video takes over, Kodi<br/>reports the video playlist's<br/>index: the add-on places the<br/>track by the file playing"]
+      c4["A long playlist restores<br/>as a background build<br/>with repairs"]
+      c3 ~~~ c4
+    end
+    CG1 ~~~ CG2
   end
 
   KEY ~~~ K0
@@ -80,7 +92,7 @@ flowchart TB
   class KG,t5,t6,c1,c2,c3,c4 gap
   class KK,t1,t2,t3,t4,a2,a3,a4,a5,b1,b3,b4,b5 neutral
   class KEY,K0,A0,B0,C0 row
-  class TG1,TG2,AG,BG group
+  class TG1,TG2,AG,BG,CG1,CG2 group
 ```
 
 ## With #20–#22
