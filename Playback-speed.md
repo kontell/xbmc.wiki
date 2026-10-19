@@ -131,7 +131,7 @@ flowchart TB
       direction TB
       n16["CanTempo() is true;<br/>passthrough is off while<br/>a tempo is asked for · #16"]
       n17["0.5–5×, capped by maxtempo;<br/>a tempo is told from trickplay<br/>by its flag · #17"]
-      n25["Realtime streams with a time range<br/>too; above 1×, half a second with<br/>nothing to read is taken as the<br/>live edge, and it drops to 1× · #25"]
+      n25["Realtime streams with a<br/>time range too; above 1×,<br/>half a second with nothing<br/>to read is taken as the live<br/>edge, and it drops to 1× · #25"]
       n16 ~~~ n17 ~~~ n25
     end
     v2 --- VIDG
