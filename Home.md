@@ -5,4 +5,5 @@ Design basis documents for the PR work on kontell/xbmc, for reference in forum d
 | [[Plugin library integration]] | #1–#13 |
 | [[Playback speed]] | #14–#19, #25 |
 | [[Playlist restore]] | #20–#22 |
+| [[Audiobooks and podcasts]] | #23, #24, #30–#34 |
 | [[Invoker reuse race]] | #27–#29 |
