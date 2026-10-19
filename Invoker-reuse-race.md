@@ -1,4 +1,4 @@
-With `reuselanguageinvoker`, Kodi parks the Python interpreter a plugin ran in and hands it to that add-on's next run. When a skin refreshes several of the add-on's widgets at once, two listings can take it together ([xbmc/xbmc#21653](https://github.com/xbmc/xbmc/issues/21653)): Kodi crashes, or sits on the busy dialog for a listing that never comes back. #27, which re-raises the closed upstream draft [xbmc/xbmc#29039](https://github.com/xbmc/xbmc/pull/29039), makes the parked interpreter something a listing claims; #28 and #29 follow up on its review.
+With `reuselanguageinvoker`, Kodi can keep one Python interpreter parked after a run, and reuse it for a later run of the same script. When a skin refreshes several widgets of one add-on at once, two listings can take it together ([xbmc/xbmc#21653](https://github.com/xbmc/xbmc/issues/21653)): Kodi crashes, or sits on the busy dialog for a listing that never comes back. #27, which re-raises the closed upstream draft [xbmc/xbmc#29039](https://github.com/xbmc/xbmc/pull/29039), makes the parked interpreter something a listing claims; #28 and #29 follow up on its review.
 
 ## Today
 
@@ -19,7 +19,7 @@ flowchart TB
 
   subgraph R0["Listings arrive together"]
     direction LR
-    s1["A skin refreshes several<br/>plugin:// widgets of<br/>one add-on at once"] --> s2["Each listing runs<br/>RunScript on a job worker"]
+    s1["A skin refreshes several<br/>plugin:// widgets of<br/>one add-on at once"] --> s2["Each listing calls<br/>CRunningScriptsHandler::<br/>RunScript() on a job worker"]
   end
 
   subgraph R1["1 · Find an interpreter"]
@@ -33,8 +33,9 @@ flowchart TB
     subgraph G1[" "]
       direction TB
       gA["Checked, never claimed:<br/>two listings arriving together<br/>both take the interpreter<br/>and its handle"]
-      gB["Reusable is the run's state,<br/>read on another thread: the<br/>interpreter is handed out as<br/>its run ends, and Kodi crashes"]
-      gA ~~~ gB
+      gB["Reusable is the run's state:<br/>the interpreter is handed out<br/>as its run ends, and its thread<br/>can still retire it under the<br/>new listing: Kodi crashes"]
+      gE["Data races too: m_script is<br/>shared with no lock, and the<br/>invoker's state is a plain enum<br/>read while the run writes it"]
+      gA ~~~ gB ~~~ gE
     end
     f4 --- G1
   end
@@ -63,7 +64,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,f1,f2,f3,f4,r1,r2,r3,e2,e3 existing
-  class KG,gA,gB,gC,gD gap
+  class KG,gA,gB,gC,gD,gE gap
   class KK,s1,s2,e1 neutral
   class KEY,R0,R1,R2,R3 row
   class G1 group
@@ -88,46 +89,47 @@ flowchart TB
 
   subgraph R0["Listings arrive together"]
     direction LR
-    s1["A skin refreshes several<br/>plugin:// widgets of<br/>one add-on at once"] --> s2["Each listing runs<br/>RunScript on a job worker"]
+    s1["A skin refreshes several<br/>plugin:// widgets of<br/>one add-on at once"] --> s2["Each listing calls<br/>CRunningScriptsHandler::<br/>RunScript() on a job worker"]
   end
 
   subgraph R1["1 · Claim the slot"]
     direction LR
     c1["ClaimReusableInvoker:<br/>reusable, and claimed by<br/>compare-exchange · #27"]
     c2["Reuse the interpreter<br/>and its handle"]
-    c3["A slot left by RunPlugin,<br/>a context item or RunScript:<br/>a new handle, rebound<br/>to the slot · #28"]
+    c3["A slot left by a handle-less<br/>run, such as RunPlugin():<br/>a new handle, rebound<br/>to the slot · #28"]
     c4["A new handle, reserved<br/>for the run · #27"]
     c1 -->|"claimed"| c2
     c1 -->|"claimed, no handle"| c3
     c1 -->|"not claimed"| c4
-    c4 --> c5["A fresh interpreter, born<br/>claimed; a busy slot is not<br/>taken from its holder · #27"]
+    c4 --> c5["Slot free, or idle and retired:<br/>a fresh interpreter, published<br/>there and born claimed · #27"]
+    c4 --> c6["Slot busy: a fresh interpreter<br/>that is never reused; the<br/>holder keeps the slot · #27"]
   end
 
   subgraph R2["2 · Run"]
     direction LR
-    x1["GetLanguageInvoker gives<br/>the claim holder its<br/>interpreter · #27"] --> x2["execute() hands over<br/>the script, and refuses once<br/>the thread is stopping<br/>or Done · #27 #29"]
-    x2 --> x3["The script runs<br/>with m_mutex<br/>released · #27"]
-    x3 --> x4["endOfDirectory(handle):<br/>the listing's waiter returns"]
+    x1["GetLanguageInvoker gives<br/>the claim holder its<br/>interpreter · #27"] --> x2["execute() hands over the<br/>script under m_mutex, and<br/>refuses once the thread is<br/>stopping or Done · #27 #29"]
+    x2 --> x3["The script runs with<br/>m_mutex released; the state<br/>it sets is atomic · #27"]
+    x3 --> x4["endOfDirectory(handle):<br/>the listing's waiter returns,<br/>though the script may run on"]
   end
 
   subgraph R3["3 · Hand back"]
     direction LR
     h1["RemoveScriptHandle(handle)"] --> h2["The claim's destructor<br/>releases the slot · #27"]
-    h2 --> h3["The next listing<br/>can claim it"]
+    h2 --> h3["Once the interpreter is<br/>Parked too, another<br/>listing can claim it"]
   end
 
   subgraph R4["The interpreter thread's phases · #29"]
     direction TB
     p1["Starting"] --> p2["Running"]
-    p2 --> p3{"Clean finish,<br/>reusable thread?"}
+    p2 --> p3{"Clean finish, reuse<br/>enabled, no stop<br/>requested?"}
     p3 -->|yes| p4["Parked"]
-    p3 -->|"no, even while claimed"| p5["Done"]
+    p3 -->|"no, even while claimed:<br/>the listing holding the<br/>claim may be waiting<br/>for the run to exit"| p5["Done: takes no more<br/>scripts; OnExit() and<br/>cleanup follow"]
     p4 -->|"claimed, given a script"| p6["Queued"]
     p6 --> p2
     p4 -->|stop| p5
   end
 
-  subgraph R5["What the manager reads · #29"]
+  subgraph R5["What the manager reads, under m_mutex · #29"]
     direction LR
     q1["IsBusy(): claimed,<br/>or not Parked or Done"] ~~~ q2["Reuseable(): Parked, unclaimed,<br/>not stopping, same script"]
   end
@@ -141,7 +143,7 @@ flowchart TB
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   class KE,c2,x4,h1 existing
-  class KA,c1,c3,c4,c5,x1,x2,x3,h2,p1,p2,p3,p4,p5,p6,q1,q2 added
+  class KA,c1,c3,c4,c5,c6,x1,x2,x3,h2,p1,p2,p3,p4,p5,p6,q1,q2 added
   class KK,s1,s2,h3 neutral
   class KEY,R0,R1,R2,R3,R4,R5 row
 ```
