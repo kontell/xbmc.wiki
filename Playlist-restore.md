@@ -183,10 +183,10 @@ flowchart TB
 
 ## Screenshots
 
-<img width="1280" height="720" alt="Restore-playlist-1" src="https://github.com/user-attachments/assets/075e61c9-6847-4516-9e1e-ac87187486e3" />
+<img width="1280" alt="Restore-playlist-1" src="https://github.com/user-attachments/assets/075e61c9-6847-4516-9e1e-ac87187486e3" />
 
-<img width="1280" height="720" alt="Restore-playlist-2" src="https://github.com/user-attachments/assets/87f3e37d-e35f-4ff9-a167-e929607ca499" />
+<img width="1280" alt="Restore-playlist-2" src="https://github.com/user-attachments/assets/87f3e37d-e35f-4ff9-a167-e929607ca499" />
 
-<img width="1280" height="720" alt="Restore-playlist-3" src="https://github.com/user-attachments/assets/f794306c-328a-4672-a0a2-c7ef7fbad64a" />
+<img width="1280" alt="Restore-playlist-3" src="https://github.com/user-attachments/assets/f794306c-328a-4672-a0a2-c7ef7fbad64a" />
 
 
