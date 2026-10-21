@@ -96,25 +96,25 @@ flowchart TB
     direction LR
     c1["ClaimReusableInvoker:<br/>reusable, and claimed by<br/>compare-exchange · #27"]
     c2["Reuse the interpreter<br/>and its handle"]
-    c3["A slot left by a handle-less<br/>run, such as RunPlugin():<br/>a new handle, rebound<br/>to the slot · #28"]
-    c4["A new handle, reserved<br/>for the run · #27"]
+    c3["A slot left by a handle-less<br/>run, such as RunPlugin():<br/>a new handle, bound to the<br/>slot at the hand-off · #28"]
+    c4["A new handle; the empty<br/>claim goes down with<br/>the run · #27"]
     c1 -->|"claimed"| c2
     c1 -->|"claimed, no handle"| c3
     c1 -->|"not claimed"| c4
-    c4 --> c5["No holder, or one parked,<br/>done or still running: a<br/>fresh interpreter takes the<br/>slot, born claimed. A running<br/>holder exits after its<br/>script · #27"]
+    c4 --> c5["No holder, or one parked,<br/>done or still running: a<br/>fresh interpreter takes the<br/>slot and is attached to the<br/>claim. A running holder exits<br/>after its script · #27"]
     c4 --> c6["Holder claimed, or handed a<br/>script it has not started:<br/>a fresh interpreter that is<br/>never reused · #27"]
   end
 
   subgraph R2["2 · Run"]
     direction LR
-    x1["GetLanguageInvoker gives<br/>the claim holder its<br/>interpreter · #27"] --> x2["execute() hands over the<br/>script under m_mutex. If the<br/>thread is stopping or Done it<br/>refuses, and the script runs<br/>on a new interpreter · #27 #29"]
+    x1["The claim goes down through<br/>ExecuteScript to ExecuteAsync;<br/>GetLanguageInvoker resolves it<br/>to its interpreter · #27"] --> x2["execute() hands over the<br/>script under m_mutex. If the<br/>thread is stopping or Done it<br/>refuses; the claim lets it go<br/>and a new interpreter takes<br/>the slot under it · #27 #29"]
     x2 --> x3["The script runs with<br/>m_mutex released; its state<br/>only moves forward · #27"]
     x3 --> x4["endOfDirectory(handle):<br/>the listing's waiter returns,<br/>though the script may run on"]
   end
 
   subgraph R3["3 · Hand back"]
     direction LR
-    h1["RemoveScriptHandle(handle)"] --> h2["The claim's destructor<br/>releases the slot · #27"]
+    h1["RemoveScriptHandle(handle)"] --> h2["The claim's destructor<br/>releases the interpreter · #27"]
     h2 --> h3["Once the interpreter is<br/>Parked too, another<br/>listing can claim it"]
   end
 
@@ -127,7 +127,7 @@ flowchart TB
     p4 -->|"claimed, given a script"| p6["Queued"]
     p6 --> p2
     p4 -->|stop| p5
-    p2 -->|"C++ exception: cleaned<br/>up in the catch · #27"| p5
+    p2 -->|"C++ exception: the catch<br/>retires the thread and<br/>OnExit() cleans up · #27"| p5
   end
 
   subgraph R5["What the manager reads, under m_mutex · #29"]
