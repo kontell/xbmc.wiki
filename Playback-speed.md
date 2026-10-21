@@ -207,5 +207,5 @@ flowchart TB
 | [#19](https://github.com/kontell/xbmc/pull/19) | \[VideoPlayer\] Report the playing position on the stream's own clock |  | Drafted on kontell/xbmc |
 | [#25](https://github.com/kontell/xbmc/pull/25) | \[VideoPlayer\] Play a realtime stream at a tempo | #17 | Drafted on kontell/xbmc |
 | [#37](https://github.com/kontell/xbmc/pull/37) | \[AudioEngine\] Count the atempo filter's output through the end of each frame |  | Drafted on kontell/xbmc |
-| [#39](https://github.com/kontell/xbmc/pull/39) | \[AudioEngine\] Keep the part of a sample the resampler's compensation leaves out |  | Drafted on kontell/xbmc |
 | [#38](https://github.com/kontell/xbmc/pull/38) | \[Player\] Set a tempo as a correction, which the GUI does not show | #15, #25 | Drafted on kontell/xbmc |
+| [#39](https://github.com/kontell/xbmc/pull/39) | \[AudioEngine\] Keep the part of a sample the resampler's compensation leaves out |  | Drafted on kontell/xbmc |
