@@ -26,7 +26,7 @@ flowchart TB
     direction LR
     f1["GetReusablePluginHandle:<br/>is the parked interpreter<br/>reusable? Its last run finished,<br/>same script, not stopping"]
     f2["Yes: take its<br/>plugin handle"]
-    f3["No: Release() it,<br/>and take a new handle"]
+    f3["No: Release() it,<br/>and take a new handle;<br/>the new run becomes<br/>the slot"]
     f1 -->|yes| f2
     f1 -->|no| f3
     f2 & f3 --> f4["GetLanguageInvoker<br/>checks reusable again"]
@@ -101,14 +101,14 @@ flowchart TB
     c1 -->|"claimed"| c2
     c1 -->|"claimed, no handle"| c3
     c1 -->|"not claimed"| c4
-    c4 --> c5["Slot free, or idle and retired:<br/>a fresh interpreter, published<br/>there and born claimed · #27"]
-    c4 --> c6["Slot busy: a fresh interpreter<br/>that is never reused; the<br/>holder keeps the slot · #27"]
+    c4 --> c5["No holder, or one parked,<br/>done or still running: a<br/>fresh interpreter takes the<br/>slot, born claimed. A running<br/>holder exits after its<br/>script · #27"]
+    c4 --> c6["Holder claimed, or handed a<br/>script it has not started:<br/>a fresh interpreter that is<br/>never reused · #27"]
   end
 
   subgraph R2["2 · Run"]
     direction LR
-    x1["GetLanguageInvoker gives<br/>the claim holder its<br/>interpreter · #27"] --> x2["execute() hands over the<br/>script under m_mutex, and<br/>refuses once the thread is<br/>stopping or Done · #27 #29"]
-    x2 --> x3["The script runs with<br/>m_mutex released; the state<br/>it sets is atomic · #27"]
+    x1["GetLanguageInvoker gives<br/>the claim holder its<br/>interpreter · #27"] --> x2["execute() hands over the<br/>script under m_mutex. If the<br/>thread is stopping or Done it<br/>refuses, and the script runs<br/>on a new interpreter · #27 #29"]
+    x2 --> x3["The script runs with<br/>m_mutex released; its state<br/>only moves forward · #27"]
     x3 --> x4["endOfDirectory(handle):<br/>the listing's waiter returns,<br/>though the script may run on"]
   end
 
@@ -127,11 +127,12 @@ flowchart TB
     p4 -->|"claimed, given a script"| p6["Queued"]
     p6 --> p2
     p4 -->|stop| p5
+    p2 -->|"C++ exception: cleaned<br/>up in the catch · #27"| p5
   end
 
   subgraph R5["What the manager reads, under m_mutex · #29"]
     direction LR
-    q1["IsBusy(): claimed,<br/>or not Parked or Done"] ~~~ q2["Reuseable(): Parked, unclaimed,<br/>not stopping, same script"]
+    q1["IsSpokenFor(): claimed,<br/>Starting or Queued"] ~~~ q2["Reuseable(): Parked, unclaimed,<br/>not stopping, same script"]
   end
 
   KEY ~~~ R0
