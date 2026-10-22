@@ -25,7 +25,7 @@ flowchart TB
       a2 --> a3["The sync servo resamples<br/>the audio to the clock"]
       subgraph V1R[" "]
         direction TB
-        a4["Plays at 0.75–1.55×,<br/>or up to 2× with maxtempo"]
+        a4["Plays above 0.75× and below<br/>1.6×, so 0.8–1.5 by the OSD's<br/>steps, or up to 2× with maxtempo"]
         g1["No passthrough"]
         g2["A rate error where the panel's<br/>refresh is not a multiple of the<br/>frame rate: 4.3 % measured,<br/>23.976 fps at 50 Hz"]
         a4 ~~~ g1 ~~~ g2
@@ -35,7 +35,7 @@ flowchart TB
 
     subgraph V2["VideoPlayer, with Sync playback to display off (the default)"]
       direction LR
-      b1["A clock at the tempo"] --> b2["The sync servo sets the audio's<br/>resample ratio back to 1.0<br/>on every pass"]
+      b1["A clock at the tempo"] --> b2["The sync servo sets the audio's<br/>resample ratio back to 1.0 at<br/>each sync error it measures,<br/>about once a second"]
       b2 --> b3["The audio plays at 1×<br/>and drags the clock back"]
       b3 --> b4["So CanTempo() follows the setting,<br/>except on webOS's own media<br/>pipeline, and the OSD hides<br/>the control"]
     end
