@@ -1,4 +1,4 @@
-[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen.
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen; #42 takes the busy dialog off the preload of a plugin track.
 
 ## Kofin and Kodi
 
@@ -104,6 +104,8 @@ flowchart TB
   subgraph R7["Playback"]
     direction LR
     U7["Viewer plays<br/>a library item"] --> K7["Kofin resolves<br/>the stream"]
+    Q7["PAPlayer, 5 s before a track<br/>ends: the GUI thread asks Kofin<br/>for the playlist's next track"] --> A42["The wait shows a busy dialog<br/>only once the playing track<br/>has run out · #42"]
+    A42 --> K7
     K7 --> H7["setResolvedUrl with chapter#lt;n#gt;<br/>art: tagged chapters, direct<br/>play of the item's own file"]
     H7 --> A11["The chapter list shows<br/>chapter art · #11"]
   end
@@ -123,8 +125,8 @@ flowchart TB
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
-  class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9 existing
-  class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13 added
+  class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9,Q7 existing
+  class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42 added
   class KK,JF,JF2,CAT,K2,K7,K8,C3,DB,U6,U7 neutral
   class KEY,R0,PASS,R1,R3,R4,R5,R6,R9,R7,R8 row
   class G3,D3,G4,G6 group
@@ -259,3 +261,4 @@ flowchart TB
 | [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | Drafted on kontell/xbmc |
 | [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
 | [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |
+| [#42](https://github.com/kontell/xbmc/pull/42) | \[Application\] Queue the next plugin track without a busy dialog while the playing one has time |  | Drafted on kontell/xbmc |
