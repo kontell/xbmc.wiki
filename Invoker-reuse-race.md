@@ -123,7 +123,7 @@ flowchart TB
     p1["Starting"] --> p2["Running"]
     p2 --> p3{"Clean finish, reuse<br/>enabled, no stop<br/>requested?"}
     p3 -->|yes| p4["Parked"]
-    p3 -->|"no, even while claimed · #27:<br/>the listing holding the<br/>claim may be waiting<br/>for the run to exit"| p5["Done: takes no more<br/>scripts; OnExit() and<br/>cleanup follow"]
+    p3 -->|"no (failed, stopped, or never<br/>started: Execute() returned<br/>false), even while claimed · #27:<br/>the listing holding the claim<br/>may be waiting for the run<br/>to exit"| p5["Done: takes no more<br/>scripts; OnExit() and<br/>cleanup follow"]
     p4 -->|"claimed, given a script"| p6["Queued"]
     p6 --> p2
     p4 -->|stop| p5
