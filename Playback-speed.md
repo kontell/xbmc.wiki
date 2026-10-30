@@ -1,5 +1,9 @@
 In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (webOS's own media pipeline aside); PAPlayer has none. So Kofin's SyncPlay, Kotome 1.1 and pvr.kofin for Kodi 21 and 22 take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #14–#19 and #25 give both of Kodi's players a tempo with the display clock off, and add the readouts a controller needs; #37 corrects the atempo filter's accounting they rely on, #39 makes the resampler play the small ratios below the atempo threshold as asked, and #38 lets a caller's corrections play without showing.
 
+### Outstanding questions
+- Corrections on passthrough: with the symmetric rule as implemented, each correction costs two sink re-creations. The alternative is to leave a correction's end decoding, so only the first correction per file is heard.
+- The blocking-read live edge: a timed ReadPacket() is a few lines, but it is the same design question the Codex thread leaves open.
+
 ## Today
 
 ```mermaid
