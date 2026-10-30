@@ -220,7 +220,7 @@ flowchart TB
 
   subgraph R1["1 · The add-on resolves the item"]
     direction LR
-    a1["setResolvedUrl()<br/>with a ListItem"] --> n1["InfoTagVideo.setScrubPreviews():<br/>interval, thumbnail size,<br/>columns × rows to a tile,<br/>the tiles in order"]
+    a1["setResolvedUrl()<br/>with a ListItem"] --> n1["InfoTagVideo.setScrubPreviews():<br/>interval, thumbnail size,<br/>columns × rows to a tile,<br/>the count, the tiles in order"]
   end
 
   subgraph R2["2 · Into the item"]
@@ -232,10 +232,11 @@ flowchart TB
     direction LR
     subgraph CG[" "]
       direction TB
-      c1["A press moves one thumbnail.<br/>A hold moves 3 a second,<br/>doubling every 2 s to 24;<br/>release stops"]
-      c2["Select seeks to the thumbnail<br/>shown, Back leaves the position<br/>alone; playback runs on beneath"]
-      c3["A tile is one texture, loaded<br/>whole and uncached; a cell is<br/>a region of it, and the tiles<br/>either side are prefetched"]
-      c1 ~~~ c2 ~~~ c3
+      c1["A strip of the thumbnails across<br/>the screen, chapter-image sized,<br/>the position's in the middle"]
+      c2["A press moves one thumbnail.<br/>A hold moves 3 a second,<br/>doubling every 2 s to 24;<br/>release stops"]
+      c3["Select or a click seeks to it,<br/>Back leaves the position alone;<br/>playback runs on beneath"]
+      c4["A tile is one texture, loaded<br/>whole and uncached; each item<br/>draws its cell as a region, and<br/>the tiles either side are prefetched"]
+      c1 ~~~ c2 ~~~ c3 ~~~ c4
     end
   end
 
