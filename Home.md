@@ -7,7 +7,7 @@ Design basis documents for the PR work on kontell/xbmc, for reference in forum d
 | [[Playlist restore]] | #20–#22 |
 | [[Audiobooks and podcasts]] | #23, #24, #30–#34 |
 | [[Invoker reuse race]] | #27–#29 |
-| [[Video chapters]] | #43 (with #11) |
+| [[Video chapters and scrubbing]] | #43 (with #11), `video/scrub-previews` |
 
 PRs that belong to no series:
 
