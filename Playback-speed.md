@@ -134,7 +134,7 @@ flowchart TB
     v1 -->|"on"| w2
     subgraph VIDG[" "]
       direction TB
-      n16["CanTempo() is true;<br/>passthrough is off while<br/>a tempo is asked for · #16"]
+      n16["CanTempo() is true;<br/>passthrough is off while a<br/>tempo is asked for, and<br/>back at 1× · #16"]
       n17["0.5–5×, capped by maxtempo;<br/>a tempo is told from trickplay<br/>by its flag · #17"]
       n25["Realtime streams with a<br/>time range too; above 1×,<br/>half a second with nothing<br/>to read is taken as the live<br/>edge, and it drops to 1× · #25"]
       n16 ~~~ n17 ~~~ n25
@@ -170,7 +170,7 @@ flowchart TB
 
   subgraph RB["4 · Read it back"]
     direction LR
-    r1["Player.GetProperties tempo,<br/>and tempo beside speed<br/>in notifications · #16"] ~~~ r2["time moves on<br/>between updates · #18"] ~~~ r3["presentationtime, VideoPlayer's:<br/>the position on the stream's own<br/>clock, from FFmpeg's demuxer or an<br/>add-on's INPUTSTREAM_TIMES;<br/>null when unknown · #19"]
+    r1["Player.GetProperties tempo,<br/>and tempo beside speed<br/>in notifications · #16"] ~~~ r2["time moves on between<br/>updates, and holds while<br/>the player buffers · #18"] ~~~ r3["presentationtime, VideoPlayer's:<br/>the position on the stream's own<br/>clock, from FFmpeg's demuxer or an<br/>add-on's INPUTSTREAM_TIMES;<br/>null when unknown · #19"]
   end
 
   subgraph AFTER["The callers"]
