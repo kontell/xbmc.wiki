@@ -233,7 +233,7 @@ flowchart TB
     subgraph CG[" "]
       direction TB
       c1["A strip of the thumbnails across<br/>the screen, chapter-image sized,<br/>the position's in the middle"]
-      c2["A press moves one thumbnail.<br/>A hold moves 3 a second,<br/>doubling every 2 s to 24;<br/>release stops"]
+      c2["A press moves one thumbnail.<br/>A hold glides from 1.5 a second,<br/>doubling every 1.5 s up to a<br/>setting, 18 by default; release<br/>settles on the nearest"]
       c3["Select or a click seeks to it,<br/>Back leaves the position alone;<br/>playback runs on beneath"]
       c4["A tile is one texture, loaded<br/>whole and uncached; each item<br/>draws its cell as a region, and<br/>the tiles either side are prefetched"]
       c1 ~~~ c2 ~~~ c3 ~~~ c4
@@ -263,7 +263,7 @@ flowchart TB
 
 Why a dialog of its own rather than the chapter list: chapters are a sparse, named list the player owns, with next and previous, the seek bar's markers and the chapter list; previews are a dense time-to-image map, hundreds for a film, that only the GUI needs while a position is chosen. They share the hand-over from the add-on to the item played and nothing else.
 
-Hold-to-escalate rather than press-to-escalate, because the dialog has only left and right while it is open. The rates are the VCR convention of doubling tiers, entered by holding: at a 10 s interval the tiers are 30×, 60×, 120× and 240× real time, so a feature film crosses in about half a minute at the top, and a tap stays a single step.
+Hold-to-escalate rather than press-to-escalate, because the dialog has only left and right while it is open. The speed doubles with the time held: at a 10 s interval it runs from 15× real time up to 180× at the default top speed, *Maximum scrub speed* in Settings > Player > Videos, so a feature film crosses in about 45 s, and a tap stays a single step. The dialog moves the strip every frame, since a list's own scrolling tweens to whole items and rests between them at these speeds. A library item's tag comes back from the database before it plays and whenever the library updates it, and the previews are not stored, so they are carried across both.
 
 ## Status
 
