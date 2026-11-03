@@ -1,4 +1,4 @@
-[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #1–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all thirteen; #42 takes the busy dialog off the preload of a plugin track.
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #2–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all twelve; #42 takes the busy dialog off the preload of a plugin track.
 
 ## Kofin and Kodi
 
@@ -84,10 +84,9 @@ flowchart TB
       subgraph G6["Kodi's video clean"]
         direction TB
         H6b["check_exists:<br/>Kofin answers for each file"]
-        A1["No answer is an<br/>unavailable source · #1"]
-        A2["The add-on's answer<br/>is final · #2"]
+        A2["No answer is an unavailable<br/>source; the add-on's answer<br/>is final · #2"]
         A10["The clean reaches the movie's<br/>versions and extras · #10"]
-        H6b ~~~ A1 ~~~ A2 ~~~ A10
+        H6b ~~~ A2 ~~~ A10
       end
       H6 --> G6
       U6 --> G6
@@ -126,7 +125,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
   class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9,Q7 existing
-  class KA,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42 added
+  class KA,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42 added
   class KK,JF,JF2,CAT,K2,K7,K8,C3,DB,U6,U7 neutral
   class KEY,R0,PASS,R1,R3,R4,R5,R6,R9,R7,R8 row
   class G3,D3,G4,G6 group
@@ -248,8 +247,7 @@ flowchart TB
 
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
-| [#1](https://github.com/kontell/xbmc/pull/1) | \[Video\]\[Database\] Treat a plugin that can't answer as an unavailable source |  | Drafted on kontell/xbmc |
-| [#2](https://github.com/kontell/xbmc/pull/2) | \[Video\]\[Database\] Clean a plugin's items by its add-on, not its source | #1 | Drafted on kontell/xbmc |
+| [#2](https://github.com/kontell/xbmc/pull/2) | \[Video\]\[Database\] Clean a plugin's items by its add-on, not its source |  | Drafted on kontell/xbmc |
 | [#3](https://github.com/kontell/xbmc/pull/3) | \[Video\]\[Database\] Remove a path's content as one transaction |  | Drafted on kontell/xbmc |
 | [#4](https://github.com/kontell/xbmc/pull/4) | \[Database\] Use write-ahead logging for SQLite databases |  | Drafted on kontell/xbmc |
 | [#5](https://github.com/kontell/xbmc/pull/5) | \[Video\]\[Database\] Index names for case-insensitive lookups |  | Drafted on kontell/xbmc |
@@ -257,7 +255,7 @@ flowchart TB
 | [#7](https://github.com/kontell/xbmc/pull/7) | \[JSON-RPC\] Add VideoLibrary.RemoveMovieSet |  | Drafted on kontell/xbmc |
 | [#8](https://github.com/kontell/xbmc/pull/8) | \[Python\] Mark an InfoTagVideo as a version of its movie |  | Drafted on kontell/xbmc |
 | [#9](https://github.com/kontell/xbmc/pull/9) | \[Python\] Give AudioStreamDetail and SubtitleStreamDetail flags |  | Drafted on kontell/xbmc |
-| [#10](https://github.com/kontell/xbmc/pull/10) | \[Video\]\[Database\] Clean a movie's versions and extras with the movie | #1, #2 | Drafted on kontell/xbmc |
+| [#10](https://github.com/kontell/xbmc/pull/10) | \[Video\]\[Database\] Clean a movie's versions and extras with the movie | #2 | Drafted on kontell/xbmc |
 | [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | Drafted on kontell/xbmc |
 | [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
 | [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |

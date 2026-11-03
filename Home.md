@@ -2,7 +2,7 @@ Design basis documents for the PR work on kontell/xbmc, for reference in forum d
 
 | Page | PRs |
 | --- | --- |
-| [[Plugin library integration]] | #1–#13, #42 |
+| [[Plugin library integration]] | #2–#13, #42 |
 | [[Playback speed]] | #14–#19, #25, #37–#39 |
 | [[Playlist restore]] | #20–#22 |
 | [[Audiobooks and podcasts]] | #23, #24, #30–#34 |
