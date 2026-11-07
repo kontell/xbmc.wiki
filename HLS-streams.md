@@ -1,4 +1,4 @@
-Kodi plays an HLS stream it is handed directly (a `.m3u8` URL, or a plugin item with the HLS mime type) through its own FFmpeg demuxer, with no inputstream add-on. FFmpeg 9 made that path usable for YouTube's HLS ([plugin.video.youtube branch `ffmpeg-hls`](https://github.com/kontell/plugin.video.youtube)), and testing it showed what the path still gets wrong: every stream opened twice, a Select Program dialog that names qualities by bitrate and cannot pick its first row, a quality switch that restarts the video, and a live clock that sticks once the first quality is no longer played. Two of the causes are in FFmpeg's `hls.c`; the patches for those are kept with this series and belong upstream in FFmpeg.
+Kodi plays an HLS stream it is handed directly (a `.m3u8` URL, or a plugin item with the HLS mime type) through its own FFmpeg demuxer, with no inputstream add-on. FFmpeg 9 made that path usable for YouTube's HLS ([plugin.video.youtube branch `ffmpeg-hls`](https://github.com/kontell/plugin.video.youtube)), and testing it showed what the path still gets wrong: every stream opened twice, a Select Program dialog that names qualities by bitrate and cannot pick its first row, a quality switch that restarts the video, and a live clock that sticks once the first quality is no longer played. Playing a PVR client's in-progress recording, a growing EVENT playlist, showed two more: it starts near its end, and a seek to its end is ignored, as it is for a finished stream. Two of the causes are in FFmpeg's `hls.c`; the patches for those are kept with this series and belong upstream in FFmpeg.
 
 Two open upstream PRs by danog cover the rest of the same ground and are not duplicated here: [xbmc/xbmc#30046](https://github.com/xbmc/xbmc/pull/30046) (load one variant, open playlists in parallel) and [xbmc/xbmc#30047](https://github.com/xbmc/xbmc/pull/30047) (stop downloading the renditions that are not played). Both carry FFmpeg patches that Kodi's maintainers want accepted by FFmpeg first.
 
@@ -53,17 +53,30 @@ flowchart TB
     l2 --- g6["Once another variant plays,<br/>variants[0] is never reloaded:<br/>the duration freezes and the<br/>clock sticks at it"]
   end
 
+  subgraph R6["6 · Where a growing playlist starts"]
+    direction LR
+    t1["A PVR client hands Kodi an<br/>in-progress recording: an<br/>EVENT playlist with no<br/>EXT-X-ENDLIST"] --> t2["hls_read_header starts an<br/>unfinished playlist at<br/>live_start_index, default -3:<br/>three segments before its end"]
+    t2 --- g7["Kodi passes FFmpeg no option<br/>a client can set: the recording<br/>starts wherever the transcode<br/>had got to, 1:07 of 1:16"]
+  end
+
+  subgraph R7["7 · A seek to the end"]
+    direction LR
+    e1["The end of the seek bar<br/>asks for exactly the<br/>duration"] --> e2["hls_read_seek: the target<br/>lies in no segment, so<br/>the seek fails"]
+    e2 --- g8["Not realtime: SeekTime closes<br/>the input stream to force eof,<br/>but FFmpeg reads the stream<br/>itself, so playback goes on"]
+    e2 --- g9["Realtime: SeekTime reports<br/>success without moving"]
+  end
+
   KEY ~~~ R1
-  R1 --> R2 --> R3 --> R4 --> R5
+  R1 --> R2 --> R3 --> R4 --> R5 --> R6 --> R7
 
   classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
   classDef ffmpeg fill:#e5dbff,stroke:#7048e8,color:#2b1a5e
   classDef gap fill:#fff5f5,stroke:#e03131,stroke-dasharray:4 3,color:#5c0f0f
   classDef row fill:none,stroke:#adb5bd,color:#868e96
-  class KE,o1,o3,c1,c2,s1,s2,s3,w1 existing
-  class KF,o2,c3,w2,l1,l2 ffmpeg
-  class KG,g1,g2,g3,g4,g5,g6 gap
-  class KEY,R1,R2,R3,R4,R5 row
+  class KE,o1,o3,c1,c2,s1,s2,s3,w1,t1,e1 existing
+  class KF,o2,c3,w2,l1,l2,t2,e2 ffmpeg
+  class KG,g1,g2,g3,g4,g5,g6,g7,g8,g9 gap
+  class KEY,R1,R2,R3,R4,R5,R6,R7 row
 ```
 
 ## With the series
@@ -109,17 +122,28 @@ flowchart TB
     l1["FFmpeg patch: parse_playlist<br/>takes an EVENT duration from<br/>the variant playlist just<br/>reloaded, the one playing"] --> l2["The clock keeps growing<br/>after a switch"]
   end
 
+  subgraph R7["6 · Where a recording starts"]
+    direction LR
+    t1["GetFFMpegOptionsFromInput<br/>sets live_start_index=0 for<br/>a PVR recording · #49"] --> t2["hls_read_header starts at<br/>segment 0: the recording plays<br/>from 0:00, and a resume point<br/>still applies"]
+  end
+
+  subgraph R8["7 · A seek to the end"]
+    direction LR
+    e1["hls_read_seek still refuses<br/>the exact end"] --> e2["Not realtime: closing an<br/>FFmpeg input stream aborts<br/>its reads, so playback<br/>ends · #50"]
+    e1 --> e3["Realtime: SeekTime goes to<br/>the last second instead,<br/>the live edge · #50"]
+  end
+
   KEY ~~~ R1
-  R1 --> R3 --> R4 --> R6 --> R5
+  R1 --> R3 --> R4 --> R6 --> R5 --> R7 --> R8
 
   classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
   classDef ffmpeg fill:#e5dbff,stroke:#7048e8,color:#2b1a5e
   classDef added fill:#ffe8cc,stroke:#e8590c,color:#3d1d00
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   class KE existing
-  class KF,o2,w2,w4,l2 ffmpeg
-  class KA,o1,s1,s2,w1,w3,w5,l1 added
-  class KEY,R1,R3,R4,R6,R5 row
+  class KF,o2,w2,w4,l2,t2,e1 ffmpeg
+  class KA,o1,s1,s2,w1,w3,w5,l1,t1,e2,e3 added
+  class KEY,R1,R3,R4,R6,R5,R7,R8 row
 ```
 
 ## Status
@@ -129,5 +153,7 @@ flowchart TB
 | [#46](https://github.com/kontell/xbmc/pull/46) | \[VideoPlayer\] Open an FFmpeg input stream once |  | Drafted on kontell/xbmc |
 | [#47](https://github.com/kontell/xbmc/pull/47) | \[Video\] Select Program: pick the first row, and name an HLS variant by its video stream |  | Drafted on kontell/xbmc |
 | [#48](https://github.com/kontell/xbmc/pull/48) | \[VideoPlayer\] Resume a program switch from the playing time |  | Drafted on kontell/xbmc |
+| [#49](https://github.com/kontell/xbmc/pull/49) | \[VideoPlayer\] Start a recording's growing HLS playlist at its beginning |  | Drafted on kontell/xbmc |
+| [#50](https://github.com/kontell/xbmc/pull/50) | \[VideoPlayer\] Make a seek to the end of an HLS stream reach it |  | Drafted on kontell/xbmc |
 | FFmpeg | avformat/hls: scale the current timestamp with the playlist's time base |  | Patch drafted, for FFmpeg |
 | FFmpeg | avformat/hls: take an EVENT playlist's duration from the variant being read |  | Patch drafted, for FFmpeg |
