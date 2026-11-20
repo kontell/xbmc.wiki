@@ -120,7 +120,8 @@ flowchart TB
       h1["Player.SetTempo<br/>PlayerControl(Tempo…)<br/>the video OSD's play speed"]
       n15["A play speed button<br/>in the music OSD; alt+left/right<br/>in the visualisation · #15"]
       n38["Player.SetTempo with correction:<br/>played, not shown; no seek bar,<br/>and the GUI reads 1× · #38"]
-      h1 ~~~ n15 ~~~ n38
+      n16p["Any of these while paused:<br/>play stays paused, and<br/>resumes at the tempo · #16"]
+      h1 ~~~ n15 ~~~ n38 ~~~ n16p
     end
     q1 --> ASKG
   end
@@ -193,7 +194,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,h1,v1,w2,e1,e3 existing
-  class KA,n15,n38,v2,n16,n17,n25,m1,m2,m3,e2,n14,n37,n39,r1,r2,r3 added
+  class KA,n15,n38,n16p,v2,n16,n17,n25,m1,m2,m3,e2,n14,n37,n39,r1,r2,r3 added
   class KK,q1,k1,k2 neutral
   class KEY,ASK,VID,MUS,AE,RB,AFTER row
   class ASKG,VIDG,MUSG,AEG group
