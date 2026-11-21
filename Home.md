@@ -19,3 +19,4 @@ PRs that belong to no series:
 | [#36](https://github.com/kontell/xbmc/pull/36) | \[python\] Leave the callback queue alone in a handler's destructor |  | Drafted on kontell/xbmc |
 | [#40](https://github.com/kontell/xbmc/pull/40) | \[GUI\] Hold back a refresh that arrives while a listing loads |  | Drafted on kontell/xbmc |
 | [#41](https://github.com/kontell/xbmc/pull/41) | \[Android\]\[addons\] Fix truncated RAM reporting |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30114) |
+| [#52](https://github.com/kontell/xbmc/pull/52) | \[Android\] Hide the battery level on a device without a battery |  | Drafted on kontell/xbmc |
