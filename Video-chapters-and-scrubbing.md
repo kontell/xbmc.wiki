@@ -270,7 +270,7 @@ Hold-to-escalate rather than press-to-escalate, because the dialog has only left
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
 | [#43](https://github.com/kontell/xbmc/pull/43) | \[Video\] Chapters from the item |  | Drafted on kontell/xbmc |
-| [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | Drafted on kontell/xbmc |
+| [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | [30307](https://github.com/xbmc/xbmc/pull/30307) |
 | [#44](https://github.com/kontell/xbmc/pull/44) | \[Video\] Scrub through a video by its preview thumbnails |  | Branch on kontell/xbmc |
 
 Callers: plugin.video.kofin `feat/scrub-previews` (Jellyfin trickplay), plugin.video.youtube `chapters` (chapters and storyboards, a patch on 7.4.4).
