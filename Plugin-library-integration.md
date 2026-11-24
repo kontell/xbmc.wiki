@@ -1,4 +1,4 @@
-[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #2–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all twelve; #42 takes the busy dialog off the preload of a plugin track.
+[Kofin](https://github.com/kontell/plugin.video.kofin) 0.95 syncs Jellyfin libraries into Kodi's own video and music libraries through Kodi's public interfaces alone: Kodi's scanner imports each library from Kofin's plugin folders, and JSON-RPC keeps the rows current. PRs #2–#13 add what those interfaces lack, and Kofin 0.95 is built for a Kodi that has all twelve; #42 takes the busy dialog off the preload of a plugin track, and #53 keeps a song's label in the playlist and listings when Kofin records its play.
 
 ## Kofin and Kodi
 
@@ -67,7 +67,8 @@ flowchart TB
         H4b["Set*Details · Refresh*;<br/>albums and artists before<br/>the video scan"]
         A6["VideoLibrary.SetSeasonDetails<br/>plot, where an empty plot<br/>leaves the old one · #6"]
         A12b["VideoLibrary.SetEpisodeDetails<br/>tag · #12"]
-        H4b ~~~ A6 ~~~ A12b
+        A53["AudioLibrary.SetSongDetails<br/>leaves the labels of open<br/>listings and the playlist · #53"]
+        H4b ~~~ A6 ~~~ A12b ~~~ A53
       end
       H4a --> G4
     end
@@ -125,7 +126,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
   class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9,Q7 existing
-  class KA,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42 added
+  class KA,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42,A53 added
   class KK,JF,JF2,CAT,K2,K7,K8,C3,DB,U6,U7 neutral
   class KEY,R0,PASS,R1,R3,R4,R5,R6,R9,R7,R8 row
   class G3,D3,G4,G6 group
@@ -260,3 +261,4 @@ flowchart TB
 | [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
 | [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |
 | [#42](https://github.com/kontell/xbmc/pull/42) | \[Application\] Queue the next plugin track without a busy dialog while the playing one has time |  | Drafted on kontell/xbmc |
+| [#53](https://github.com/kontell/xbmc/pull/53) | \[JSON-RPC\]\[AudioLibrary\] Keep listing labels when SetSongDetails updates a song |  | Drafted on kontell/xbmc |
