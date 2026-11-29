@@ -1,4 +1,4 @@
-In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (webOS's own media pipeline aside); PAPlayer has none. So Kofin's SyncPlay, Kotome 1.1 and pvr.kofin for Kodi 21 and 22 take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #14–#19 and #25 give both of Kodi's players a tempo with the display clock off, and add the readouts a controller needs; #37 corrects the atempo filter's accounting they rely on, #39 makes the resampler play the small ratios below the atempo threshold as asked, and #38 lets a caller's corrections play without showing.
+In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (webOS's own media pipeline aside); PAPlayer has none. So Kofin's SyncPlay, Kotome 1.1 and pvr.kofin for Kodi 21 and 22 take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #14–#19 and #25 give both of Kodi's players a tempo with the display clock off, and add the readouts a controller needs; #38 lets a caller's corrections play without showing.
 
 ### Outstanding questions
 - Corrections on passthrough: with the symmetric rule as implemented, each correction costs two sink re-creations. The alternative is to leave a correction's end decoding, so only the first correction per file is heard.
@@ -162,9 +162,7 @@ flowchart TB
       direction TB
       e3["The resampler within the atempo<br/>threshold, pitch-corrected atempo<br/>beyond it"]
       n14["atempo's range is 0.5–100 · #14"]
-      n37["atempo's output is counted<br/>through each frame's end: what<br/>it holds, and the time it stamps<br/>its output with, were a packet<br/>out while it ran · #37"]
-      n39["The resampler carries the part<br/>of a sample each buffer's<br/>compensation leaves out: within<br/>the threshold 1.001 played at 1.0 · #39"]
-      e3 ~~~ n14 ~~~ n37 ~~~ n39
+      e3 ~~~ n14
     end
     e2 --> AEG
   end
@@ -194,7 +192,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,h1,v1,w2,e1,e3 existing
-  class KA,n15,n38,n16p,v2,n16,n17,n25,m1,m2,m3,e2,n14,n37,n39,r1,r2,r3 added
+  class KA,n15,n38,n16p,v2,n16,n17,n25,m1,m2,m3,e2,n14,r1,r2,r3 added
   class KK,q1,k1,k2 neutral
   class KEY,ASK,VID,MUS,AE,RB,AFTER row
   class ASKG,VIDG,MUSG,AEG group
@@ -211,6 +209,4 @@ flowchart TB
 | [#18](https://github.com/kontell/xbmc/pull/18) | \[Player\] Move the play time on between the player's updates |  | Drafted on kontell/xbmc |
 | [#19](https://github.com/kontell/xbmc/pull/19) | \[VideoPlayer\] Report the playing position on the stream's own clock |  | Drafted on kontell/xbmc |
 | [#25](https://github.com/kontell/xbmc/pull/25) | \[VideoPlayer\] Play a realtime stream at a tempo | #17 | Drafted on kontell/xbmc |
-| [#37](https://github.com/kontell/xbmc/pull/37) | \[AudioEngine\] Count the atempo filter's output through the end of each frame |  | Drafted on kontell/xbmc |
 | [#38](https://github.com/kontell/xbmc/pull/38) | \[Player\] Set a tempo as a correction, which the GUI does not show | #15, #25 | Drafted on kontell/xbmc |
-| [#39](https://github.com/kontell/xbmc/pull/39) | \[AudioEngine\] Keep the part of a sample the resampler's compensation leaves out |  | Drafted on kontell/xbmc |
