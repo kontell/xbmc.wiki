@@ -86,8 +86,8 @@ flowchart TB
         direction TB
         H6b["check_exists:<br/>Kofin answers for each file"]
         A2["No answer is an unavailable<br/>source; the add-on's answer<br/>is final · #2"]
-        A10["The clean reaches the movie's<br/>versions and extras · #10"]
-        H6b ~~~ A2 ~~~ A10
+        A2b["The clean reaches the movie's<br/>versions and extras · #2"]
+        H6b ~~~ A2 ~~~ A2b
       end
       H6 --> G6
       U6 --> G6
@@ -126,7 +126,7 @@ flowchart TB
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:#adb5bd,stroke-dasharray:3 3,color:#868e96
   class KE,H2a,H2b,H2m,H3,H3b,H4a,H4b,H6,H6b,H7,H8,H9,Q7 existing
-  class KA,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12,A12b,A13,A42,A53 added
+  class KA,A2,A2b,A3,A4,A5,A6,A7,A8,A9,A11,A12,A12b,A13,A42,A53 added
   class KK,JF,JF2,CAT,K2,K7,K8,C3,DB,U6,U7 neutral
   class KEY,R0,PASS,R1,R3,R4,R5,R6,R9,R7,R8 row
   class G3,D3,G4,G6 group
