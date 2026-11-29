@@ -256,7 +256,6 @@ flowchart TB
 | [#7](https://github.com/kontell/xbmc/pull/7) | \[JSON-RPC\] Add VideoLibrary.RemoveMovieSet |  | Drafted on kontell/xbmc |
 | [#8](https://github.com/kontell/xbmc/pull/8) | \[Python\] Mark an InfoTagVideo as a version of its movie |  | Drafted on kontell/xbmc |
 | [#9](https://github.com/kontell/xbmc/pull/9) | \[Python\] Give AudioStreamDetail and SubtitleStreamDetail flags |  | Drafted on kontell/xbmc |
-| [#10](https://github.com/kontell/xbmc/pull/10) | \[Video\]\[Database\] Clean a movie's versions and extras with the movie | #2 | Drafted on kontell/xbmc |
 | [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | [30307](https://github.com/xbmc/xbmc/pull/30307) |
 | [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
 | [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |
