@@ -21,3 +21,4 @@ PRs that belong to no series:
 | [#51](https://github.com/kontell/xbmc/pull/51) | [GUI] Keep Home's library reload from dropping every widget's artwork |  | [30642](https://github.com/xbmc/xbmc/pull/30642) |
 | [#52](https://github.com/kontell/xbmc/pull/52) | \[Android\] Hide the battery level on a device without a battery |  | [30713](https://github.com/xbmc/xbmc/pull/30713) |
 | [#55](https://github.com/kontell/xbmc/pull/55) | \[Android\] Package pycryptodome's modules by the names it loads them by |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30907) |
+| [#56](https://github.com/kontell/xbmc/pull/56) | \[Dialogs\] Keep the native keyboard dialog open until its thread is done |  | Drafted on kontell/xbmc |
