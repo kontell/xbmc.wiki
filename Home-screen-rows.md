@@ -1,4 +1,4 @@
-An Android TV launcher shows rows of cards that apps keep, which Android calls channels, and a Watch Next row that every app can add to. Kodi kept two kinds of row there, and a selected card opened Kodi instead of playing. #58 makes the rows sync reliably, #59 adds rows of what was recently added, live TV and recordings, and #60 fills Watch Next and makes every card play. Watch Next comes from #61, which adds Watch next and Next episodes to Kodi's library, where skins can use them as widgets. #62 lets a skin's recordings widget leave out what has been watched, as Estuary's now do.
+An Android TV launcher shows rows of cards that apps keep, which Android calls channels, and a Watch Next row that every app can add to. Kodi kept two kinds of row there, and a selected card opened Kodi instead of playing. #58 makes the rows sync reliably, #59 adds rows of what was recently added, live TV and recordings, and #60 fills Watch Next and makes every card play. Watch Next comes from #61, which adds Watch next and Next episodes to Kodi's library, where skins can use them as widgets. #62 lets a skin's recordings widget leave out what has been watched, but keep what is still recording or part watched, as Estuary's now do.
 
 ## Android TV's home screen
 
@@ -153,7 +153,7 @@ flowchart TB
 
   subgraph R2["Recordings · #62"]
     direction LR
-    p1["pvr://recordings/tv/active/<br/>and radio: view=flat or<br/>grouped, a client and<br/>a provider"] --> p2["unwatched=true: watched<br/>recordings left out, and<br/>folders without an<br/>unwatched one · #62"]
+    p1["pvr://recordings/tv/active/<br/>and radio: view=flat or<br/>grouped, a client and<br/>a provider"] --> p2["unwatched=true: watched<br/>recordings left out,<br/>unless still recording<br/>or part watched, and<br/>empty folders · #62"]
   end
 
   subgraph R3["Estuary"]
