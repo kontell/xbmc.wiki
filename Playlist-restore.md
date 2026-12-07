@@ -1,4 +1,4 @@
-Kodi keeps no history of music playlists: a new album replaces the playlist, a video or a stop loses the place in it, and a quit drops it. The [script.music.restore](https://github.com/kontell/script.music.restore) add-on keeps a history of them from outside. #20–#22 move it into core, where the playlist player records each playlist, and the place in it, just before it is lost.
+Kodi keeps no history of music playlists: a new album replaces the playlist, a video or a stop loses the place in it, and a quit drops it. The [script.music.restore](https://github.com/kontell/script.music.restore) add-on keeps a history of them from outside. #65 moves it into core, where the playlist player records each playlist, and the place in it, just before it is lost.
 
 ## Today
 
@@ -95,7 +95,7 @@ flowchart TB
   class TG1,TG2,AG,BG,CG1,CG2 group
 ```
 
-## With #20–#22
+## With #65
 
 ```mermaid
 ---
@@ -112,7 +112,7 @@ flowchart TB
     KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KK["Add-on or skin"]
   end
 
-  subgraph R1["1 · Record before Kodi loses the playlist or its place · #20"]
+  subgraph R1["1 · Record before Kodi loses the playlist or its place · #65"]
     direction LR
     subgraph HG[" "]
       direction TB
@@ -126,7 +126,7 @@ flowchart TB
     subgraph RG[" "]
       direction TB
       r2["playlisthistory.xml in the<br/>profile, newest first; a repeat<br/>of the newest is skipped"]
-      r3["Keeps 20, or 5–100 in the<br/>settings; Off keeps and<br/>records none · #21"]
+      r3["Keeps 20, or 5–100 in the<br/>settings; Off keeps and<br/>records none · #65"]
       r2 ~~~ r3
     end
     r1 --> RG
@@ -134,19 +134,19 @@ flowchart TB
 
   subgraph R2["2 · Ask for it back"]
     direction LR
-    s1["Restore playlist heads<br/>Estuary's music row while<br/>Playlist.HasHistory · #22"] --> s3["Playlist.Restore · #20"]
+    s1["Restore playlist heads<br/>Estuary's music row while<br/>Playlist.HasHistory · #65"] --> s3["Playlist.Restore · #65"]
     s3 --> s4["The select dialog with details:<br/>thumb, title, two lines"]
-    s2["Perform on startup: Restore<br/>the last music playlist,<br/>offered while the history<br/>is on · #21"] --> s5["Playlist.Restore(latest) · #20"]
+    s2["Perform on startup: Restore<br/>the last music playlist,<br/>offered while the history<br/>is on · #65"] --> s5["Playlist.Restore(latest) · #65"]
   end
 
-  subgraph R3["3 · Restore · #20"]
+  subgraph R3["3 · Restore · #65"]
     direction LR
     u1["GetSongsByPath,<br/>one query per folder"] --> u2["A CFileItem per track: the<br/>library song at the saved path,<br/>or the saved facts"]
     u2 --> u3["Played through: track one.<br/>Otherwise the saved track,<br/>at its second if 5 s or more"]
     subgraph UG[" "]
       direction TB
       u4["ClearPlaylist, Reset,<br/>shuffle off, Add,<br/>SetCurrentPlaylist(music),<br/>Play(position)"]
-      u5["Start paused, or from<br/>the track's start · #21"]
+      u5["Start paused, or from<br/>the track's start · #65"]
       u4 ~~~ u5
     end
     u3 --> UG
@@ -177,9 +177,7 @@ flowchart TB
 
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
-| [#20](https://github.com/kontell/xbmc/pull/20) | \[PlayListPlayer\] Keep the music playlists playback leaves behind |  | Drafted on kontell/xbmc |
-| [#21](https://github.com/kontell/xbmc/pull/21) | \[Settings\] Size the playlist history and choose how it restores | #20 | Drafted on kontell/xbmc |
-| [#22](https://github.com/kontell/xbmc/pull/22) | \[Estuary\] Offer Restore playlist in the music categories row | #20 | Drafted on kontell/xbmc |
+| [#65](https://github.com/kontell/xbmc/pull/65) | \[PlayListPlayer\] Keep a history of music playlists and restore them |  | Drafted on kontell/xbmc |
 
 ## Screenshots
 

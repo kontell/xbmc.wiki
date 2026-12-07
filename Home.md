@@ -4,7 +4,7 @@ Design basis documents for the PR work on kontell/xbmc, for reference in forum d
 | --- | --- |
 | [[Plugin library integration]] | #2–#13, #42, #53 |
 | [[Playback speed]] | #14–#19, #25, #38 |
-| [[Playlist restore]] | #20–#22 |
+| [[Playlist restore]] | #65 |
 | [[Audiobooks and podcasts]] | #23, #24, #30–#34 |
 | [[Video chapters and scrubbing]] | #43 (with #11), `video/scrub-previews` |
 | [[HLS streams]] | `videoplayer/hls-open-once`, `video/program-select`, `videoplayer/program-switch-position`, `videoplayer/recording-hls-start`, `videoplayer/hls-seek-to-end`, two FFmpeg patches |
