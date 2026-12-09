@@ -15,8 +15,7 @@ PRs that belong to no series:
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
 | [#26](https://github.com/kontell/xbmc/pull/26) | \[Android\]\[Darwin\]\[FreeBSD\] Return nullptr when an aligned allocation fails |  | [29990](https://github.com/xbmc/xbmc/pull/29990) |
-| [#35](https://github.com/kontell/xbmc/pull/35) | \[python\] Queue a thread's Python callbacks on their own queue | #36 | Drafted on kontell/xbmc |
-| [#36](https://github.com/kontell/xbmc/pull/36) | \[python\] Leave the callback queue alone in a handler's destructor |  | Drafted on kontell/xbmc |
+| [#35](https://github.com/kontell/xbmc/pull/35) | \[python\] Queue a thread's Python callbacks on their own queue |  | Drafted on kontell/xbmc |
 | [#40](https://github.com/kontell/xbmc/pull/40) | \[GUI\] Hold back a refresh that arrives while a listing loads |  | Drafted on kontell/xbmc |
 | [#41](https://github.com/kontell/xbmc/pull/41) | \[Android\]\[addons\] Fix truncated RAM reporting |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30114) |
 | [#51](https://github.com/kontell/xbmc/pull/51) | [GUI] Keep Home's library reload from dropping every widget's artwork |  | [30642](https://github.com/xbmc/xbmc/pull/30642) |

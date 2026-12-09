@@ -259,5 +259,5 @@ flowchart TB
 | [#11](https://github.com/kontell/xbmc/pull/11) | \[Video\] Show a video's chapter art in the chapter list |  | [30307](https://github.com/xbmc/xbmc/pull/30307) |
 | [#12](https://github.com/kontell/xbmc/pull/12) | \[Video\]\[Database\] Give episodes tags |  | Drafted on kontell/xbmc |
 | [#13](https://github.com/kontell/xbmc/pull/13) | \[Music\] Keep a plugin song's date added |  | Drafted on kontell/xbmc |
-| [#42](https://github.com/kontell/xbmc/pull/42) | \[Application\] Queue the next plugin track without a busy dialog while the playing one has time |  | Drafted on kontell/xbmc |
+| [#42](https://github.com/kontell/xbmc/pull/42) | \[Application\] Queue the next plugin track without a busy dialog |  | Drafted on kontell/xbmc |
 | [#53](https://github.com/kontell/xbmc/pull/53) | \[JSON-RPC\]\[AudioLibrary\] Keep listing labels when SetSongDetails updates a song |  | Drafted on kontell/xbmc |
