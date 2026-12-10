@@ -119,7 +119,7 @@ flowchart TB
     k1["A plugin item per file. Queued<br/>in the music playlist, they play<br/>on gaplessly at the tempo<br/>(crossfade off); otherwise the<br/>service starts each next file"] ~~~ k4["Its own chapter list<br/>spans the whole book,<br/>across its files"]
     subgraph KG5[" "]
       direction TB
-      k2["Speed: #14, #15, #17<br/>(Playback speed page)"] ~~~ k3["Restore: #20<br/>(Playlist restore page)"]
+      k2["Speed: #14, #15, #17<br/>(Playback speed page)"] ~~~ k3["Restore: #65<br/>(Playlist restore page)"]
     end
     k4 ~~~ KG5
   end
