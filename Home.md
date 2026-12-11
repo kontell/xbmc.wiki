@@ -1,4 +1,4 @@
-Design basis documents for the PR work on kontell/xbmc, for reference in forum discussions. Each page charts how a group of PRs works and ends with the status of each PR.
+Staging ground for the PR work on kontell/xbmc. Each page charts how a group of PRs works and ends with the status of each PR.
 
 | Page | PRs |
 | --- | --- |
