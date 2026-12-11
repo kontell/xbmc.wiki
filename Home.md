@@ -26,3 +26,4 @@ PRs that belong to no series:
 | [#56](https://github.com/kontell/xbmc/pull/56) | \[Dialogs\] Keep the native keyboard dialog open until its thread is done |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30949) |
 | [#63](https://github.com/kontell/xbmc/pull/63) | \[Android\]\[MediaCodec\] Drop pictures when the player falls behind |  | Drafted on kontell/xbmc |
 | [#64](https://github.com/kontell/xbmc/pull/64) | \[Android\] Keep the process in the foreground while Kodi shuts down |  | Drafted on kontell/xbmc |
+| [#66](https://github.com/kontell/xbmc/pull/66) | \[Android][MediaCodec] Keep the decoder fed when the renderer runs short |  | Drafted on kontell/xbmc |
