@@ -182,4 +182,4 @@ flowchart TB
 | [#59](https://github.com/kontell/xbmc/pull/59) | \[Android\] Add library and PVR channels to the home screen | #58 | Drafted on kontell/xbmc |
 | [#60](https://github.com/kontell/xbmc/pull/60) | \[Android\] Add programs to Watch Next | #59, #61 | Drafted on kontell/xbmc |
 | [#61](https://github.com/kontell/xbmc/pull/61) | \[Video\] Add Watch next and Next episodes to the library |  | Drafted on kontell/xbmc |
-| [#62](https://github.com/kontell/xbmc/pull/62) | \[PVR\]\[Estuary\] Recordings paths: Add an option to leave out watched ones |  | Drafted on kontell/xbmc |
+| [#62](https://github.com/kontell/xbmc/pull/62) | \[PVR\]\[Estuary\] Recordings paths: Add an option to leave out watched ones |  | [31216](https://github.com/xbmc/xbmc/pull/31216 |
