@@ -178,7 +178,7 @@ flowchart TB
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
 | [#57](https://github.com/kontell/xbmc/pull/57) | \[Android\] Look for a supported launcher among those installed |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30973) |
-| [#58](https://github.com/kontell/xbmc/pull/58) | \[Android\] Sync the home screen channels reliably |  | Drafted on kontell/xbmc |
+| [#58](https://github.com/kontell/xbmc/pull/58) | \[Android\] Sync the home screen channels reliably |  | [31214](https://github.com/xbmc/xbmc/pull/31214) |
 | [#59](https://github.com/kontell/xbmc/pull/59) | \[Android\] Add library and PVR channels to the home screen | #58 | Drafted on kontell/xbmc |
 | [#60](https://github.com/kontell/xbmc/pull/60) | \[Android\] Add programs to Watch Next | #59, #61 | Drafted on kontell/xbmc |
 | [#61](https://github.com/kontell/xbmc/pull/61) | \[Video\] Add Watch next and Next episodes to the library |  | Drafted on kontell/xbmc |
