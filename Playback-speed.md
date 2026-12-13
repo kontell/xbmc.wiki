@@ -1,10 +1,10 @@
-In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (the webOS and Wasm media pipelines aside); PAPlayer has none. So on Kodi 21 and 22 Kofin's SyncPlay, Kotome 1.1 and pvr.kofin take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #67 to #73 give both of Kodi's players a tempo with the display clock off, keep picture and sound together through a change of tempo, and add the readouts a controller needs; #71 lets a caller's corrections play without showing.
+In stock Kodi only VideoPlayer has a tempo, and only with **Sync playback to display** on (the webOS and Wasm media pipelines aside); PAPlayer has none. So on Kodi 21 and 22 Kofin's SyncPlay, Kotome 1.1 and pvr.kofin take their speed from the [inputstream.tempo](https://github.com/kontell/inputstream.tempo) add-on instead. PRs #67 to #74 give both of Kodi's players a tempo with the display clock off, keep picture and sound together through a change of tempo, and add the readouts a controller needs; #71 lets a caller's corrections play without showing.
 
-They are #14 to #18 and #38 rebuilt for xbmc/xbmc, #67 first, on the sync servo as upstream has since repaired it (xbmc#30471, xbmc#31114): the audio is resampled to the clock while a tempo plays, where the earlier form made the audio the clock. #19 is as it was, and #25 waits to be rebuilt on #69.
+They are #14 to #18, #25 and #38 rebuilt for xbmc/xbmc, #67 first, on the sync servo as upstream has since repaired it (xbmc#30471, xbmc#31114): the audio is resampled to the clock while a tempo plays, where the earlier form made the audio the clock. A realtime stream's audio is resampled to the clock already, so #74 no longer has it change clock for a tempo as #25 did. #19 is as it was.
 
 ### Outstanding questions
 - A correction on a passed-through track has the track decoded while it lasts, so the sound is out for about half a second going in and again coming out. Shifting the bitstream by whole frames instead is not built.
-- Realtime streams: #25 has to be rebuilt on #69. Its own question stays, the blocking read at the live edge.
+- Realtime streams (#74): a download more than half a second late, short of the live edge, reads as the edge and ends a tempo early. A source that blocks in its read gives the player nothing to time.
 - The webOS and Wasm lines of #70 have not been compiled.
 
 ## Today
@@ -113,7 +113,7 @@ config:
 flowchart TB
   subgraph KEY["Key"]
     direction LR
-    KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KW["Waiting to be rebuilt"] ~~~ KK["Add-on or caller"]
+    KE["Existing Kodi interface"] ~~~ KA["Added or changed by #n"] ~~~ KK["Add-on or caller"]
   end
 
   subgraph ASK["1 · Ask for a tempo"]
@@ -141,7 +141,7 @@ flowchart TB
       direction TB
       n16["CanTempo() is true:<br/>a bitstream is decoded<br/>while a tempo plays,<br/>and passed through<br/>again at 1× · #69"]
       n17["0.8–3× by default, 0.5–5×<br/>with mintempo and<br/>maxtempo, 2× on the webOS<br/>and Wasm pipelines · #70<br/>Told from trickplay<br/>by its flag · #68"]
-      n25["Realtime streams with a<br/>time range, and the drop<br/>to 1× at the live edge · #25"]
+      n25["Realtime streams with a<br/>time range, and the drop<br/>to 1× at the live edge · #74"]
       n16 ~~~ n17 ~~~ n25
     end
     v2 --- VIDG
@@ -195,13 +195,11 @@ flowchart TB
 
   classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
   classDef added fill:#ffe8cc,stroke:#e8590c,color:#3d1d00
-  classDef waiting fill:#fff9db,stroke:#e8590c,stroke-dasharray:4 3,color:#3d1d00
   classDef neutral fill:#f1f3f5,stroke:#868e96,color:#212529
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   classDef group fill:none,stroke:none
   class KE,h1,w2,e1,e3 existing
-  class KA,n15,n38,n16p,v1,v2,n16,n17,m1,m2,m3,e2,e4,e5,r1,r2,r3 added
-  class KW,n25 waiting
+  class KA,n15,n38,n16p,v1,v2,n16,n17,n25,m1,m2,m3,e2,e4,e5,r1,r2,r3 added
   class KK,q1,k1,k2 neutral
   class KEY,ASK,VID,MUS,AE,RB,AFTER row
   class ASKG,VIDG,MUSG,AEG group
@@ -218,8 +216,8 @@ flowchart TB
 | [#71](https://github.com/kontell/xbmc/pull/71) | \[Player\] Set a tempo as a correction, which the GUI does not show | #68 | Drafted on kontell/xbmc |
 | [#72](https://github.com/kontell/xbmc/pull/72) | \[PAPlayer\] Play music at a tempo |  | Drafted on kontell/xbmc |
 | [#73](https://github.com/kontell/xbmc/pull/73) | \[Player\] Move the play time on between the player's updates |  | Drafted on kontell/xbmc |
+| [#74](https://github.com/kontell/xbmc/pull/74) | \[VideoPlayer\] Play a realtime stream at a tempo | #69 | Drafted on kontell/xbmc |
 | [#19](https://github.com/kontell/xbmc/pull/19) | \[VideoPlayer\] Report the playing position on the stream's own clock |  | Drafted on kontell/xbmc |
-| [#25](https://github.com/kontell/xbmc/pull/25) | \[VideoPlayer\] Play a realtime stream at a tempo | #69 | To be rebuilt on #69. Open in its earlier form, on #17 |
-| #14 to #18, #38 | The earlier form of #67 to #73 |  | Replaced by #67 to #73 |
+| #14 to #18, #25, #38 | The earlier form of #67 to #74 |  | Closed, replaced by #67 to #74 |
 
-#67 to #73 stand on upstream's 7d1c779b595 (xbmc#31114), which is newer than this fork's base, so their base branch here is that commit. #70 and #71 are stacked on #69 and #70. #72 shares two commits with #67 and one with #69.
+#67 to #74 stand on upstream's 7d1c779b595 (xbmc#31114), which is newer than this fork's base, so their base branch here is that commit. #70 and #71 are stacked on #69 and #70, and #74 on #69. #72 shares two commits with #67 and one with #69.

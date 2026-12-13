@@ -3,7 +3,7 @@ Staging ground for the PR work on kontell/xbmc. Each page charts how a group of 
 | Page | PRs |
 | --- | --- |
 | [[Plugin library integration]] | #2–#13, #42, #53 |
-| [[Playback speed]] | #67–#73, #19, #25 |
+| [[Playback speed]] | #67–#74, #19 |
 | [[Playlist restore]] | #65 |
 | [[Audiobooks and podcasts]] | #23, #24, #30–#34 |
 | [[Video chapters and scrubbing]] | #43 (with #11), `video/scrub-previews` |
