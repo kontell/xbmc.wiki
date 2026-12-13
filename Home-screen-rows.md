@@ -1,4 +1,4 @@
-An Android TV launcher shows rows of cards that apps keep, which Android calls channels, and a Watch Next row that every app can add to. Kodi kept two kinds of row there, and a selected card opened Kodi instead of playing. #58 makes the rows sync reliably, #59 adds rows of what was recently added, live TV and recordings, and #60 fills Watch Next and makes every card play. Watch Next comes from #61, which adds Watch next and Next episodes to Kodi's library, where skins can use them as widgets. #62 lets a skin's recordings widget leave out what has been watched, but keep what is still recording or part watched, as Estuary's now do.
+An Android TV launcher shows rows of cards that apps keep, which Android calls channels, and a Watch Next row that every app can add to. Kodi kept two kinds of row there, and a selected card opened Kodi instead of playing. #58 makes the rows sync reliably, #59 adds rows of what was recently added, live TV and recordings, and #60 fills Watch Next and makes every card play. Watch Next comes from #61, which adds Watch next and Next episodes to Kodi's library, where skins can use them as widgets. #62 lets a skin's recordings widget leave out what has been watched, but keep what is still recording or part watched.
 
 ## Android TV's home screen
 
@@ -156,21 +156,15 @@ flowchart TB
     p1["pvr://recordings/tv/active/<br/>and radio: view=flat or<br/>grouped, a client and<br/>a provider"] --> p2["unwatched=true: watched<br/>recordings left out,<br/>unless still recording<br/>or part watched, and<br/>empty folders · #62"]
   end
 
-  subgraph R3["Estuary"]
-    direction LR
-    p3["Its Recent recordings<br/>widgets, TV and radio,<br/>use it · #62"]
-  end
-
   KEY ~~~ R1
   R1 ~~~ R2
-  R2 --> R3
 
   classDef existing fill:#d0ebff,stroke:#1971c2,color:#0b2545
   classDef added fill:#ffe8cc,stroke:#e8590c,color:#3d1d00
   classDef row fill:none,stroke:#adb5bd,color:#868e96
   class KE,p1 existing
-  class KA,n1,n2,n3,p2,p3 added
-  class KEY,R1,R2,R3 row
+  class KA,n1,n2,n3,p2 added
+  class KEY,R1,R2 row
 ```
 
 ## Status
@@ -182,4 +176,4 @@ flowchart TB
 | [#59](https://github.com/kontell/xbmc/pull/59) | \[Android\] Add library and PVR channels to the home screen | #58 | Drafted on kontell/xbmc |
 | [#60](https://github.com/kontell/xbmc/pull/60) | \[Android\] Add programs to Watch Next | #59, #61 | Drafted on kontell/xbmc |
 | [#61](https://github.com/kontell/xbmc/pull/61) | \[Video\] Add Watch next and Next episodes to the library |  | Drafted on kontell/xbmc |
-| [#62](https://github.com/kontell/xbmc/pull/62) | \[PVR\]\[Estuary\] Recordings paths: Add an option to leave out watched ones |  | [31216](https://github.com/xbmc/xbmc/pull/31216) |
+| [#62](https://github.com/kontell/xbmc/pull/62) | \[PVR\] Recordings paths: Add an option to leave out watched ones |  | [31216](https://github.com/xbmc/xbmc/pull/31216) |
