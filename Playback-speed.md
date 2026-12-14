@@ -220,4 +220,4 @@ flowchart TB
 | [#19](https://github.com/kontell/xbmc/pull/19) | \[VideoPlayer\] Report the playing position on the stream's own clock |  | Drafted on kontell/xbmc |
 | #14 to #18, #25, #38 | The earlier form of #67 to #74 |  | Closed, replaced by #67 to #74 |
 
-#67 to #74 stand on upstream's 7d1c779b595 (xbmc#31114), which is newer than this fork's base, so their base branch here is that commit. #70 and #71 are stacked on #69 and #70, and #74 on #69. #72 shares two commits with #67 and one with #69.
+#69 is stacked on #68, #70 and #71 on #69 and #70, and #74 on #69. #72 shares two commits with #67 and one with #69.

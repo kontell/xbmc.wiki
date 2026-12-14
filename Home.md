@@ -15,7 +15,7 @@ PRs that belong to no series:
 | PR | Change | Depends on | Status |
 | --- | --- | --- | --- |
 | [#26](https://github.com/kontell/xbmc/pull/26) | \[Android\]\[Darwin\]\[FreeBSD\] Return nullptr when an aligned allocation fails |  | [29990](https://github.com/xbmc/xbmc/pull/29990) |
-| [#35](https://github.com/kontell/xbmc/pull/35) | \[python\] Queue a thread's Python callbacks on their own queue |  | [31190](https://github.com/xbmc/xbmc/pull/31190) |
+| [#35](https://github.com/kontell/xbmc/pull/35) | \[python\] Queue a thread's Python callbacks on their own queue |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/31190) |
 | [#40](https://github.com/kontell/xbmc/pull/40) | \[GUI\] Hold back a refresh that arrives while a listing loads |  | Drafted on kontell/xbmc |
 | [#41](https://github.com/kontell/xbmc/pull/41) | \[Android\]\[addons\] Fix truncated RAM reporting |  | [Merged upstream](https://github.com/xbmc/xbmc/pull/30114) |
 | [#45](https://github.com/kontell/xbmc/pull/45) | \[GUI\] Run a widget's pending refresh when its timer refuses to start |  | Drafted on kontell/xbmc |
